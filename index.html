@@ -1,221 +1,124 @@
 <!doctype html>
+<!--
+  index.html = the STRUCTURE of the site (what's on the page).
+    style.css   -> how it looks
+    puzzles.js  -> the 125 puzzles (data only)
+    game.js     -> everything that happens when you click (the logic)
+  The game has four "screens". Only one is visible at a time: home, play, rules, settings.
+-->
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nurds – numbers + words</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--paper:#eef2f6;--card:#fff;--ink:#14213d;--muted:#566680;--accent:#f2a900;--good:#1b7a4a;--bad:#b3261e;--line:#c9d3df;
- --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root{--paper:#0f1724;--card:#172236;--ink:#e8eef7;--muted:#9aabc2;--accent:#f2b63a;--good:#5fd39a;--bad:#ff8a80;--line:#2b3b55}}
-*{box-sizing:border-box}
-body{margin:0;font:17px/1.5 var(--body);color:var(--ink);background-color:var(--paper);
- background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
-main,header{max-width:720px;margin:0 auto;padding:0 18px}
-header{padding-top:28px;padding-bottom:8px}
-h1{font:800 clamp(2.6rem,9vw,4rem)/1 var(--display);margin:0;letter-spacing:-.03em}
-h1 small{display:block;font:500 1rem var(--body);letter-spacing:0;color:var(--muted);margin-top:6px}
-h2{font:800 1.5rem/1.2 var(--display);margin:0 0 10px}
-section{padding-bottom:60px}
-.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px;margin:14px 0}
-button{font:600 1rem var(--body);color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}
-button:hover:not(:disabled){background:var(--accent);color:#14213d}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.primary{background:var(--ink);color:var(--paper)}
-button.primary:hover:not(:disabled){background:var(--accent);color:#14213d}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.modes button{text-align:left;padding:12px 14px}.modes span{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
-.modes button:hover span{color:#14213d}
-.tiles{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0}
-.w{display:inline-flex;gap:4px;align-items:flex-end}
-.w b{font:800 1.35rem/1 var(--display);min-width:2rem;height:2.4rem;display:grid;place-items:center;padding:0 4px;border:2px solid var(--ink);border-radius:7px;
- background:color-mix(in srgb,var(--accent) calc(min(var(--n),6)*16%),var(--card))}
-.w i{font:800 1.3rem var(--display);font-style:normal;align-self:flex-end}
-.big .w b{font-size:1.7rem;min-width:2.5rem;height:3rem}
-textarea,input[type=text]{width:100%;font:1rem var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px}
-textarea{min-height:64px;resize:vertical}
-label{font-weight:600;display:block;margin:12px 0 4px}
-.note{color:var(--muted);font-size:.95rem}
-#msg{min-height:1.6em;font-weight:600;margin:10px 0 0}.bad{color:var(--bad)}.good{color:var(--good)}
-.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
-.levels button{padding:8px 0}.levels .done{background:var(--good);border-color:var(--good);color:#fff}.levels .cur{outline:3px solid var(--accent);outline-offset:2px}
-.hint{border-left:5px solid var(--accent);padding:4px 12px;margin:10px 0}
-.link{background:none;border:0;padding:4px 0;text-decoration:underline;color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nurds – numbers + words</title>
+
+  <!-- Google Fonts (optional: the site falls back to system fonts if this fails to load) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>Nurds<small>numbers + words</small></h1></header>
+
+<header>
+  <h1>Nurds<small>numbers + words</small></h1>
+</header>
+
 <main>
 
-<section id="home">
-  <div class="card" id="dailyCard"></div>
-  <h2>Pick a category</h2>
-  <div class="modes" id="modes"></div>
-  <div class="row" style="margin-top:22px"><button data-go="rules">How to play</button><button data-go="settings">Settings</button></div>
-</section>
+  <!-- SCREEN 1: HOME. The daily card and category buttons are filled in by game.js (renderHome) -->
+  <section id="home">
+    <div class="card" id="dailyCard"></div>
+    <h2>Pick a category</h2>
+    <div class="modes" id="categoryButtons"></div>
+    <div class="row" style="margin-top:22px">
+      <button data-go="rules">How to play</button>
+      <button data-go="settings">Settings</button>
+    </div>
+  </section>
 
-<section id="play" hidden>
-  <div class="row" style="justify-content:space-between"><button id="back">Back</button><span id="where" class="note"></span></div>
-  <div class="card big"><div class="tiles" id="cipher" aria-label="Cipher"></div></div>
+  <!-- SCREEN 2: PLAY (hidden until a puzzle is opened) -->
+  <section id="play" hidden>
+    <div class="row" style="justify-content:space-between">
+      <button id="backButton">Back</button>
+      <span id="whereLabel" class="note"></span>   <!-- e.g. "Movies · level 3" -->
+    </div>
 
-  <label for="ws">Work space</label>
-  <textarea id="ws" placeholder="Type a guess to see its numbers. If they match the puzzle, try it below." spellcheck="false"></textarea>
-  <div class="tiles" id="wsOut"></div>
-  <div class="note" id="wsNote"></div>
+    <!-- The puzzle: the phrase turned into number tiles -->
+    <div class="card big"><div class="tiles" id="puzzleTiles"></div></div>
 
-  <label for="gin">Your guess</label>
-  <div class="row"><input type="text" id="gin" style="flex:1;min-width:200px" autocomplete="off" spellcheck="false"><button class="primary" id="guess">Guess</button></div>
-  <div id="msg" role="status" aria-live="polite"></div>
+    <!-- Pencil marks: click a tile above, then type a letter. The tiles ARE the work space. -->
+    <div class="row">
+      <span class="note">Click a tile, then type a letter to pencil it in.</span>
+      <button id="eraseSelectedButton">Erase letter</button>
+      <button id="clearPencilButton">Clear all</button>
+    </div>
+    <!-- Invisible text box that receives the typing (and opens the keyboard on phones) -->
+    <input id="tileKeyboard" class="offscreen" autocomplete="off" autocapitalize="characters"
+           spellcheck="false" aria-label="Type a letter for the selected tiles">
 
-  <div class="row" style="margin-top:10px"><button id="h1"></button><button id="h2">Details</button><button id="hear">Hear it</button></div>
-  <div id="hints"></div>
-  <div id="after"></div>
-  <h2 style="margin-top:28px" id="lvlTitle">Levels</h2>
-  <div class="levels" id="levels"></div>
-</section>
+    <!-- The real guess -->
+    <label for="guessInput">Your guess</label>
+    <div class="row">
+      <input type="text" id="guessInput" style="flex:1;min-width:200px" autocomplete="off" spellcheck="false"
+             placeholder="Type a guess, or fill in the tiles and press Guess">
+      <button class="primary" id="guessButton">Guess</button>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
 
-<section id="rules" hidden>
-  <h2>How to play</h2>
-  <div class="card">
-    <p>A common phrase, song or movie title is turned into numbers. Each letter becomes <strong>how many times that letter appears in the whole phrase</strong>. Spaces and punctuation stay where they are.</p>
-    <p>“Hello World” becomes:</p><div class="tiles" id="ex1"></div>
-    <p>There are three l’s, so every l is a 3. Two o’s, so every o is a 2. Now figure out the phrase.</p>
-    <p>Use the work space to try words and see their numbers. Hints are there if you get stuck.</p>
-  </div>
-  <button data-go="home">Back</button>
-</section>
+    <div class="row" style="margin-top:10px">
+      <button id="hint1Button"></button>              <!-- label set by game.js: Hint / Artist / Director -->
+      <button id="hint2Button">Details</button>
+    </div>
+    <div id="hintList"></div>        <!-- revealed hints appear here -->
+    <div id="afterSolve"></div>      <!-- answer card + Next / Share button appear here -->
 
-<section id="settings" hidden>
-  <h2>Settings</h2>
-  <div class="card">
-    <label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" id="noHints"> No hints (hard mode)</label>
-  </div>
-  <div class="card"><p class="note">Progress is stored in this browser only.</p><button id="erase">Erase history</button></div>
-  <button data-go="home">Back</button>
-</section>
+    <h2 style="margin-top:28px" id="levelsTitle">Levels</h2>
+    <div class="levels" id="levelButtons"></div>
+  </section>
+
+  <!-- SCREEN 3: RULES -->
+  <section id="rules" hidden>
+    <h2>How to play</h2>
+    <div class="card">
+      <p>A common phrase, song or movie title is turned into numbers. Each letter becomes
+         <strong>how many times that letter appears in the whole phrase</strong>.
+         Spaces and punctuation stay where they are.</p>
+      <p>“Better” becomes:</p>
+      <div class="tiles" id="rulesExample"></div>
+      <p>The e’s and t’s both appear twice, so both show a 2. The small numeral in the corner tells
+         them apart: every 2 marked <em>i</em> is one letter, every 2 marked <em>ii</em> is another.
+         Letters that appear only once get no numeral, since every 1 is a different letter.</p>
+      <p>Some letters start out revealed. A filled tile shows the letter itself; the small number in its
+         top-left corner is how many times that letter appears (it keeps its numeral too). Here the e’s are revealed:</p>
+      <div class="tiles" id="rulesRevealExample"></div>
+      <p>To try a guess, click a tile and type a letter. Every tile with the same number and numeral changes
+         together, and your pencil marks look different from the given letters. Fill in every tile and press
+         Guess, or type a whole phrase in the guess box. Hints are there if you get stuck.</p>
+    </div>
+    <button data-go="home">Back</button>
+  </section>
+
+  <!-- SCREEN 4: SETTINGS -->
+  <section id="settings" hidden>
+    <h2>Settings</h2>
+    <div class="card">
+      <label style="display:flex;gap:10px;align-items:center;margin:0">
+        <input type="checkbox" id="noHintsCheckbox"> No hints (hard mode)
+      </label>
+    </div>
+    <div class="card">
+      <p class="note">Progress is stored in this browser only.</p>
+      <button id="eraseButton">Erase history</button>
+    </div>
+    <button data-go="home">Back</button>
+  </section>
+
 </main>
+
+<!-- Order matters: the puzzle data must load before the game code uses it -->
 <script src="puzzles.js"></script>
-<script>
-const $=s=>document.querySelector(s), esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const KEY='nurds-v1'; let st={solved:{},daily:{},noHints:false};
-try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-PUZZLES.forEach((p,i)=>p.id=i);
-
-/* ---- the cipher: every letter -> how often it appears in the whole phrase ---- */
-const isLetter=ch=>/\p{L}/u.test(ch);
-function cipher(text){                       // returns words, each a list of numbers / punctuation
-  const c={}; for(const ch of text.toLowerCase()) if(isLetter(ch)) c[ch]=(c[ch]||0)+1;
-  return text.split(' ').filter(Boolean).map(w=>[...w].map(ch=>isLetter(ch)?c[ch.toLowerCase()]:ch));
-}
-const tiles=t=>cipher(t).map(w=>'<span class="w">'+w.map(c=>typeof c==='number'?`<b style="--n:${c}">${c}</b>`:`<i>${esc(c)}</i>`).join('')+'</span>').join('');
-const norm=s=>s.toLowerCase().replace(/['’‘]/g,'').replace(/[^\p{L}\p{N}]+/g,' ').trim();
-const key=t=>cipher(norm(t)).map(w=>w.join(',')).join(' ');
-
-/* ---- daily puzzle: same date -> same puzzle for everyone, no server needed ---- */
-const START=new Date(2026,10,4);
-const today=()=>{const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-START)/864e5)};
-function shuffled(len){let s=20261104,a=[...Array(len).keys()];
-  const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  for(let i=len-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const ORDER=shuffled(PUZZLES.length);
-const dailyPuzzle=n=>PUZZLES[ORDER[((n%ORDER.length)+ORDER.length)%ORDER.length]];
-
-const MODES=[
- {name:'Standard',note:'Proverbs & sayings',f:p=>p.cat==='Standard',label:'Hint'},
- {name:'Music',note:'Classics & hits',f:p=>p.sub==='General',label:'Artist'},
- {name:'Music: 90s',note:'',f:p=>p.sub==='90s',label:'Artist'},
- {name:'Music: 2000s',note:'',f:p=>p.sub==='2000s',label:'Artist'},
- {name:'Movies',note:'Titles from the greats',f:p=>p.cat==='Movie',label:'Director'}];
-MODES.forEach(m=>m.list=PUZZLES.filter(m.f));
-const labelFor=p=>p.cat==='Movie'?'Director':p.cat==='Music'?'Artist':'Hint';
-
-const views=['home','play','rules','settings'];
-function show(v){views.forEach(x=>$('#'+x).hidden=x!==v);scrollTo(0,0)}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='home')renderHome();show(b.dataset.go)});
-
-function renderHome(){
-  const n=today(), d=st.daily[n]||{}, p=dailyPuzzle(n);
-  $('#dailyCard').innerHTML=`<h2>Daily puzzle #${n+1}</h2><p class="note">${d.done?'Solved today in '+d.guesses+' guess'+(d.guesses==1?'':'es')+'. Come back tomorrow.':'A new puzzle every day, the same for everyone.'}</p><button class="primary" id="playDaily">${d.done?'View it':'Play today’s puzzle'}</button>`;
-  $('#playDaily').onclick=()=>openPuzzle(p,{daily:n});
-  $('#modes').innerHTML='';
-  MODES.forEach((m,i)=>{const b=document.createElement('button'),s=m.list.filter(p=>st.solved[p.id]).length;
-    b.innerHTML=`${m.name}<span>${s}/${m.list.length} solved</span>`;b.onclick=()=>openPuzzle(m.list.find(p=>!st.solved[p.id])||m.list[0],{mode:m});$('#modes').append(b)});
-}
-
-let cur=null;
-function openPuzzle(p,ctx){
-  cur={p,ctx,guesses:0,hints:0,shown:{}};
-  const mode=ctx.mode;
-  $('#where').textContent=ctx.daily!=null?`Daily #${ctx.daily+1}`:`${mode.name} · level ${mode.list.indexOf(p)+1}`;
-  $('#cipher').innerHTML=tiles(p.phrase);
-  ['#ws','#gin'].forEach(s=>$(s).value='');$('#wsOut').innerHTML='';$('#wsNote').textContent='';
-  $('#msg').textContent='';$('#hints').innerHTML='';$('#after').innerHTML='';
-  $('#h1').textContent=labelFor(p);$('#h2').hidden=!p.hint2;
-  ['#h1','#h2'].forEach(s=>$(s).disabled=st.noHints);
-  $('#hear').hidden=!('speechSynthesis' in window);
-  const lv=$('#levels');lv.innerHTML='';
-  $('#lvlTitle').hidden=lv.hidden=ctx.daily!=null;
-  if(mode)mode.list.forEach((q,i)=>{const b=document.createElement('button');b.textContent=i+1;
-    if(st.solved[q.id])b.className='done';if(q===p)b.classList.add('cur');b.onclick=()=>openPuzzle(q,ctx);lv.append(b)});
-  const d=ctx.daily!=null&&st.daily[ctx.daily];
-  if(d&&d.done)reveal(true);
-  show('play');
-}
-$('#back').onclick=()=>{renderHome();show('home')};
-
-$('#ws').oninput=e=>{const t=e.target.value;$('#wsOut').innerHTML=tiles(t);
-  $('#wsNote').textContent=norm(t)&&key(t)===key(cur.p.phrase)?'Those numbers match the puzzle. Try it as your guess.':''};
-
-function say(t,cls){const m=$('#msg');m.textContent=t;m.className=cls||''}
-function guess(){
-  const g=$('#gin').value; if(!g.trim()||cur.done)return; cur.guesses++;
-  if(norm(g)===norm(cur.p.phrase)){say('Correct!','good');win()}
-  else{say('Incorrect. Keep going.','bad');const m=$('#msg');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
-}
-$('#guess').onclick=guess; $('#gin').onkeydown=e=>{if(e.key==='Enter')guess()};
-
-function win(){
-  st.solved[cur.p.id]=1;
-  if(cur.ctx.daily!=null)st.daily[cur.ctx.daily]={done:1,guesses:cur.guesses,hints:cur.hints};
-  save();reveal(false);
-}
-function reveal(again){
-  cur.done=1;const p=cur.p,c=cur.ctx;
-  let h=`<div class="card"><h2>${esc(p.phrase)}</h2>${p.hint1?`<p class="note">${labelFor(p)}: ${esc(p.hint1)}</p>`:''}${p.hint2?`<p>${esc(p.hint2)}</p>`:''}</div>`;
-  if(c.daily!=null){const d=st.daily[c.daily];
-    h+=`<button class="primary" id="share">Copy result</button> <span class="note" id="shared"></span>`;
-    $('#after').innerHTML=h;
-    $('#share').onclick=()=>{const t=`Nurds #${c.daily+1}: solved in ${d.guesses} guess${d.guesses==1?'':'es'}${d.hints?', '+d.hints+' hint'+(d.hints==1?'':'s'):', no hints'}`;
-      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('#shared').textContent='Copied!',()=>$('#shared').textContent=t)};
-  }else{
-    const next=c.mode.list.find(q=>!st.solved[q.id]);
-    $('#after').innerHTML=h+(next?'<button class="primary" id="next">Next unsolved level</button>':'<p class="note">Every level in this category is solved.</p>');
-    if(next)$('#next').onclick=()=>openPuzzle(next,c);
-    document.querySelectorAll('#levels button')[c.mode.list.indexOf(p)].className='done cur';
-  }
-}
-
-function hint(n){
-  if(cur.shown[n])return;cur.shown[n]=1;cur.hints++;
-  const t=n===1?`${labelFor(cur.p)}: ${cur.p.hint1}`:cur.p.hint2;
-  $('#hints').insertAdjacentHTML('beforeend',`<div class="hint">${esc(t)}</div>`);
-}
-$('#h1').onclick=()=>hint(1);$('#h2').onclick=()=>hint(2);
-$('#hear').onclick=()=>{const t=$('#gin').value.trim()||$('#ws').value.trim();if(!t){say('Type something in the work space or guess box first.');return}
-  speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))};
-
-$('#noHints').checked=!!st.noHints;
-$('#noHints').onchange=e=>{st.noHints=e.target.checked;save()};
-$('#erase').onclick=()=>{if(confirm('Erase all your solved puzzles and history?')){st.solved={};st.daily={};save();renderHome();show('home')}};
-$('#ex1').innerHTML=tiles('Hello World');
-renderHome();
-</script>
+<script src="game.js"></script>
 </body>
 </html>

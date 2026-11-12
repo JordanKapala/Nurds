@@ -1,0 +1,561 @@
+/* game.js = everything that happens when you use the page.
+   It reads the PUZZLES list from puzzles.js, and finds page elements by the ids in index.html.
+
+   Sections:  1 Helpers   2 Saved progress   3 The cipher (3b revealed letters)   4 Daily puzzle   5 Categories
+              6 Screens   7 Home screen      8 Play screen (8b pencil guesses)   9 Guessing       10 Hints
+              11 Settings and startup
+*/
+
+/* ========== 1. HELPERS ========== */
+
+// $("#id") finds one element on the page
+const $ = (selector) => document.querySelector(selector);
+
+// Makes text safe to put inside HTML (so "<" in a phrase can't break the page)
+function escapeHtml(text) {
+  const replacements = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+  return text.replace(/[&<>]/g, (ch) => replacements[ch]);
+}
+
+// Give every puzzle an id number (its position in the list) so we can remember which are solved
+PUZZLES.forEach((puzzle, index) => { puzzle.id = index; });
+
+
+/* ========== 2. SAVED PROGRESS (stored in the browser's localStorage) ========== */
+
+const STORAGE_KEY = 'nurds-v1';
+
+// saved.solved  -> { puzzleId: 1 }                          puzzles you've solved
+// saved.daily   -> { dayNumber: {done, guesses, hints} }    daily results
+// saved.noHints -> true/false                               the hard-mode setting
+let saved = { solved: {}, daily: {}, noHints: false };
+
+try {
+  Object.assign(saved, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+} catch (error) { /* storage blocked or corrupt: just start fresh */ }
+
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (error) { }
+}
+
+
+/* ========== 3. THE CIPHER (the heart of the game) ========== */
+
+function isLetter(ch) { return /\p{L}/u.test(ch); }
+
+// 1 -> "i", 2 -> "ii", 4 -> "iv", 9 -> "ix" ...
+function toRoman(number) {
+  const table = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']];
+  let result = '';
+  for (const [value, symbol] of table) {
+    while (number >= value) { result += symbol; number -= value; }
+  }
+  return result;
+}
+
+// Turns "Better" into one list per word, one item per character:
+//   letters become { number: 2, set: 'ii', letter: 'e' }
+//     (how often it appears, its "set" numeral, and the letter itself if it is revealed, else '')
+//   punctuation stays as a plain string like "'"
+//
+// The "set" tells apart different letters that share a count. In "Better", e and t both
+// appear twice, so both are 2s: e gets set "i" and t gets set "ii". Every 2 marked "i" is
+// the same letter. Letters that appear only once get no set (every 1 is a different letter).
+function makeCipher(text, revealedLetters = []) {
+  const lowerText = text.toLowerCase();
+
+  // Step 1: count how often each letter appears in the WHOLE phrase
+  const counts = {};
+  for (const ch of lowerText) {
+    if (isLetter(ch)) counts[ch] = (counts[ch] || 0) + 1;
+  }
+
+  // Step 2: for each count, number the letters that share it, in order of first appearance
+  // (first, work out how many different letters have each count)
+  const lettersWithCount = {};   // count -> how many different letters have it
+  for (const letter in counts) {
+    const count = counts[letter];
+    lettersWithCount[count] = (lettersWithCount[count] || 0) + 1;
+  }
+
+  const setOf = {};         // letter -> 'i', 'ii', ... (or '' if no numeral is needed)
+  const lettersSoFar = {};  // count  -> how many letters with that count we've numbered
+  for (const ch of lowerText) {
+    if (!isLetter(ch) || ch in setOf) continue;
+    const count = counts[ch];
+    lettersSoFar[count] = (lettersSoFar[count] || 0) + 1;
+    const needsNumeral = count >= 2 && lettersWithCount[count] >= 2;
+    setOf[ch] = needsNumeral ? toRoman(lettersSoFar[count]) : '';
+  }
+
+  // Step 3: build the words.
+  // Each tile also gets a "group": tiles in the same group are the same letter AS FAR AS THE PLAYER
+  // CAN TELL (same number + same numeral). A letter that appears once is its own group.
+  let position = 0;
+  return text.split(' ').filter(Boolean).map((word) =>
+    [...word].map((ch) => {
+      if (!isLetter(ch)) return ch;
+      const letter = ch.toLowerCase();
+      const number = counts[letter];
+      position++;
+      return {
+        number,
+        set: setOf[letter],
+        letter: revealedLetters.includes(letter) ? letter : '',
+        group: number >= 2 ? `${number}${setOf[letter]}` : `single${position}`,
+      };
+    })
+  );
+}
+
+// Same thing, but as the HTML for the number tiles.  options:
+//   revealed     letters shown as given clues (filled tiles)
+//   pencil       the player's guesses, { group: letter } (dashed tiles)
+//   selected     the group currently selected (outlined)
+//   interactive  true on the main puzzle, so tiles can be clicked
+function cipherToHtml(text, options = {}) {
+  const { revealed = [], pencil = {}, selected = null, interactive = false } = options;
+
+  // How many groups use each letter (revealed letters count too), to flag a letter used twice
+  const usage = {};
+  revealed.forEach((letter) => { usage[letter] = 1; });
+  Object.values(pencil).forEach((letter) => { usage[letter] = (usage[letter] || 0) + 1; });
+
+  return makeCipher(text, revealed).map((word) => {
+    const tiles = word.map((item) => {
+      if (typeof item === 'string') return `<i>${escapeHtml(item)}</i>`;               // punctuation
+
+      const setLabel = item.set ? `<sup class="set">${item.set}</sup>` : '';           // numeral, top right
+      const countLabel = `<small class="count">${item.number}</small>`;                // count, top left
+      const style = `style="--n:${item.number}"`;
+
+      if (item.letter) {                                                               // revealed clue
+        return `<b class="shown" ${style}>${item.letter.toUpperCase()}${countLabel}${setLabel}</b>`;
+      }
+      const guess = pencil[item.group];                                                // player's pencil mark
+      const classes = [guess ? 'pencil' : '', guess && usage[guess] > 1 ? 'conflict' : '',
+                       item.group === selected ? 'sel' : ''].join(' ').trim();
+      const clickable = interactive ? ` data-group="${item.group}" tabindex="0" role="button"` : '';
+      const inside = guess ? `${guess.toUpperCase()}${countLabel}${setLabel}` : `${item.number}${setLabel}`;
+      return `<b class="${classes}" ${style}${clickable}>${inside}</b>`;
+    }).join('');
+    return `<span class="w">${tiles}</span>`;
+  }).join('');
+}
+
+// For comparing guesses: ignore case, apostrophes and punctuation ("Don't!" == "dont")
+function normalize(text) {
+  return text.toLowerCase()
+    .replace(/['’‘]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')   // the "u" flag is required for \p{L} to mean "any letter"
+    .trim();
+}
+
+
+/* ========== 3b. REVEALED LETTERS (free starting clues) ========== */
+
+// Same text always gives the same number (so reveals never change on refresh)
+function hashString(text) {
+  let hash = 0;
+  for (const ch of text) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+  return hash >>> 0;
+}
+
+// Which letters start revealed for this puzzle?
+//  1. If the puzzle has its own  reveal: ['o', 'k']  in puzzles.js, use exactly that.
+//     (An empty list means "reveal nothing".)
+//  2. Otherwise choose automatically: harder-looking phrases get more reveals.
+function revealedLettersFor(puzzle) {
+  if (Array.isArray(puzzle.reveal)) return puzzle.reveal.map((l) => l.toLowerCase());
+
+  const words = normalize(puzzle.phrase).split(' ');
+  const counts = {};
+  for (const ch of normalize(puzzle.phrase).replace(/ /g, '')) counts[ch] = (counts[ch] || 0) + 1;
+  const totalLetters = Object.values(counts).reduce((a, b) => a + b, 0);
+
+  // How many to reveal: 1, +1 if no short word to get a foothold, +1 if the phrase is long
+  const hasShortWord = words.some((word) => word.length <= 3);
+  const howMany = 1 + (hasShortWord ? 0 : 1) + (totalLetters >= 25 ? 1 : 0);
+
+  // Which: letters that appear at least twice, but not the most common letter (too obvious)
+  const mostCommon = Math.max(...Object.values(counts));
+  let candidates = Object.keys(counts).filter((l) => counts[l] >= 2 && counts[l] < mostCommon);
+  if (candidates.length === 0) candidates = Object.keys(counts).filter((l) => counts[l] >= 2);
+  if (candidates.length === 0) candidates = Object.keys(counts);
+
+  // Put the candidates in a scrambled-but-repeatable order, then take the first few
+  candidates.sort((a, b) => hashString(puzzle.phrase + a) - hashString(puzzle.phrase + b));
+  return candidates.slice(0, howMany);
+}
+
+
+/* ========== 4. DAILY PUZZLE (no server: the date picks the puzzle) ========== */
+
+const LAUNCH_DATE = new Date(2026, 10, 4);   // Nov 4, 2026 (JS months start at 0) = puzzle #1
+
+// How many days since launch (0 on launch day)
+function todaysDayNumber() {
+  const now = new Date();
+  const midnightToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((midnightToday - LAUNCH_DATE) / 86400000);   // ms in a day
+}
+
+// A shuffled list of puzzle positions. It uses a fixed seed, so every visitor gets the
+// SAME shuffle, which is what makes the daily puzzle identical for everyone.
+function makeShuffledOrder(length) {
+  let seed = 20261104;
+  const order = [...Array(length).keys()];          // [0, 1, 2, ... length-1]
+
+  function random() {                               // seeded random number (mulberry32)
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+
+  for (let i = length - 1; i > 0; i--) {            // Fisher-Yates shuffle
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+const DAILY_ORDER = makeShuffledOrder(PUZZLES.length);
+
+function dailyPuzzleFor(dayNumber) {
+  const n = DAILY_ORDER.length;
+  return PUZZLES[DAILY_ORDER[((dayNumber % n) + n) % n]];   // wraps around after all 125
+}
+
+
+/* ========== 5. CATEGORIES ========== */
+
+const CATEGORIES = [
+  { name: 'Standard',     includes: (p) => p.cat === 'Standard' },
+  { name: 'Music',        includes: (p) => p.sub === 'General' },
+  { name: 'Music: 90s',   includes: (p) => p.sub === '90s' },
+  { name: 'Music: 2000s', includes: (p) => p.sub === '2000s' },
+  { name: 'Movies',       includes: (p) => p.cat === 'Movie' },
+];
+CATEGORIES.forEach((category) => { category.puzzles = PUZZLES.filter(category.includes); });
+
+// What to call a puzzle's first hint
+function hint1Label(puzzle) {
+  if (puzzle.cat === 'Movie') return 'Director';
+  if (puzzle.cat === 'Music') return 'Artist';
+  return 'Hint';
+}
+
+
+/* ========== 6. SCREENS ========== */
+
+const SCREENS = ['home', 'play', 'rules', 'settings'];
+
+function showScreen(name) {
+  SCREENS.forEach((screen) => { $('#' + screen).hidden = (screen !== name); });
+  scrollTo(0, 0);
+}
+
+// Any button with data-go="..." in index.html switches to that screen
+document.querySelectorAll('[data-go]').forEach((button) => {
+  button.onclick = () => {
+    if (button.dataset.go === 'home') renderHome();
+    showScreen(button.dataset.go);
+  };
+});
+
+
+/* ========== 7. HOME SCREEN ========== */
+
+function renderHome() {
+  // Daily card
+  const dayNumber = todaysDayNumber();
+  const result = saved.daily[dayNumber] || {};
+  const plural = result.guesses === 1 ? '' : 'es';
+
+  $('#dailyCard').innerHTML = `
+    <h2>Daily puzzle #${dayNumber + 1}</h2>
+    <p class="note">${result.done
+      ? `Solved today in ${result.guesses} guess${plural}. Come back tomorrow.`
+      : 'A new puzzle every day, the same for everyone.'}</p>
+    <button class="primary" id="playDailyButton">${result.done ? 'View it' : 'Play today’s puzzle'}</button>`;
+
+  $('#playDailyButton').onclick = () =>
+    openPuzzle(dailyPuzzleFor(dayNumber), { daily: dayNumber });
+
+  // One button per category, showing how many you've solved
+  const buttons = $('#categoryButtons');
+  buttons.innerHTML = '';
+  CATEGORIES.forEach((category) => {
+    const solvedCount = category.puzzles.filter((p) => saved.solved[p.id]).length;
+    const button = document.createElement('button');
+    button.innerHTML = `${category.name}<span>${solvedCount}/${category.puzzles.length} solved</span>`;
+    button.onclick = () => {
+      // jump to the first unsolved level (or level 1 if all are solved)
+      const firstUnsolved = category.puzzles.find((p) => !saved.solved[p.id]);
+      openPuzzle(firstUnsolved || category.puzzles[0], { category });
+    };
+    buttons.append(button);
+  });
+}
+
+
+/* ========== 8. PLAY SCREEN ========== */
+
+// Everything about the puzzle currently on screen.
+// context is either { daily: dayNumber } or { category: <one of CATEGORIES> }
+let current = null;
+
+function openPuzzle(puzzle, context) {
+  current = { puzzle, context, guesses: 0, hintsUsed: 0, shownHints: {}, finished: false,
+              revealed: revealedLettersFor(puzzle), pencil: {}, selected: null };
+  const isDaily = context.daily != null;
+
+  // Reset the screen
+  $('#whereLabel').textContent = isDaily
+    ? `Daily #${context.daily + 1}`
+    : `${context.category.name} · level ${context.category.puzzles.indexOf(puzzle) + 1}`;
+  renderPuzzleTiles();
+  $('#guessInput').value = '';
+  $('#message').textContent = '';
+  $('#hintList').innerHTML = '';
+  $('#afterSolve').innerHTML = '';
+
+  // Hint buttons (disabled in hard mode; Standard puzzles have no second hint)
+  $('#hint1Button').textContent = hint1Label(puzzle);
+  $('#hint2Button').hidden = !puzzle.hint2;
+  $('#hint1Button').disabled = saved.noHints;
+  $('#hint2Button').disabled = saved.noHints;
+
+  // Level grid (not shown for the daily puzzle)
+  $('#levelsTitle').hidden = isDaily;
+  $('#levelButtons').hidden = isDaily;
+  if (!isDaily) buildLevelButtons(puzzle, context);
+
+  // Coming back to a daily puzzle you already solved: show the answer right away
+  const dailyResult = isDaily && saved.daily[context.daily];
+  if (dailyResult && dailyResult.done) showAnswer();
+
+  showScreen('play');
+}
+
+function buildLevelButtons(puzzle, context) {
+  const grid = $('#levelButtons');
+  grid.innerHTML = '';
+  context.category.puzzles.forEach((levelPuzzle, index) => {
+    const button = document.createElement('button');
+    button.textContent = index + 1;
+    if (saved.solved[levelPuzzle.id]) button.className = 'done';
+    if (levelPuzzle === puzzle) button.classList.add('cur');
+    button.onclick = () => openPuzzle(levelPuzzle, context);
+    grid.append(button);
+  });
+}
+
+$('#backButton').onclick = () => { renderHome(); showScreen('home'); };
+
+/* ========== 8b. PENCIL GUESSES (click a tile, type a letter) ========== */
+
+// Draw the main puzzle tiles from the current state
+function renderPuzzleTiles() {
+  $('#puzzleTiles').innerHTML = cipherToHtml(current.puzzle.phrase, {
+    revealed: current.revealed,
+    pencil: current.pencil,
+    selected: current.selected,
+    interactive: !current.finished,
+  });
+}
+
+// The groups you can pencil, in reading order (revealed tiles can't be changed)
+function selectableGroups() {
+  const groups = [];
+  makeCipher(current.puzzle.phrase, current.revealed).flat().forEach((item) => {
+    if (typeof item !== 'string' && !item.letter && !groups.includes(item.group)) groups.push(item.group);
+  });
+  return groups;
+}
+
+// Click a tile: select it (and every tile in its group), then focus the hidden text box so
+// typing works. (Focusing it is also what opens the keyboard on a phone.)
+$('#puzzleTiles').onclick = (event) => {
+  const tile = event.target.closest('[data-group]');
+  if (!tile || current.finished) return;
+  current.selected = tile.dataset.group;
+  renderPuzzleTiles();
+  $('#tileKeyboard').focus();
+};
+// Same thing for keyboard users who Tab to a tile and press Enter or Space
+$('#puzzleTiles').onkeydown = (event) => {
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.target.click(); }
+};
+
+// Typing a letter pencils it onto the whole selected group
+$('#tileKeyboard').addEventListener('input', (event) => {
+  const typed = event.target.value;
+  event.target.value = '';
+  const letter = [...typed].reverse().find(isLetter);      // use the last letter typed
+  if (letter && current.selected) {
+    current.pencil[current.selected] = letter.toLowerCase();
+    renderPuzzleTiles();
+  }
+});
+
+// Backspace/Delete erases, arrows move between groups, Escape deselects
+$('#tileKeyboard').addEventListener('keydown', (event) => {
+  if (!current.selected) return;
+  const groups = selectableGroups();
+  const here = groups.indexOf(current.selected);
+  if (event.key === 'Backspace' || event.key === 'Delete') delete current.pencil[current.selected];
+  else if (event.key === 'ArrowRight') current.selected = groups[Math.min(here + 1, groups.length - 1)];
+  else if (event.key === 'ArrowLeft') current.selected = groups[Math.max(here - 1, 0)];
+  else if (event.key === 'Escape') current.selected = null;
+  else return;
+  event.preventDefault();
+  renderPuzzleTiles();
+});
+
+// Buttons (these also work on phones, where Backspace can be unreliable)
+$('#eraseSelectedButton').onclick = () => {
+  if (!current.selected) return;
+  delete current.pencil[current.selected];
+  renderPuzzleTiles();
+  $('#tileKeyboard').focus();
+};
+$('#clearPencilButton').onclick = () => { current.pencil = {}; renderPuzzleTiles(); };
+
+// The phrase spelled out by the tiles, or null if some tile is still empty
+function phraseFromTiles() {
+  const words = makeCipher(current.puzzle.phrase, current.revealed).map((word) => {
+    let spelled = '';
+    for (const item of word) {
+      if (typeof item === 'string') { spelled += item; continue; }
+      const letter = item.letter || current.pencil[item.group];
+      if (!letter) return null;
+      spelled += letter;
+    }
+    return spelled;
+  });
+  return words.includes(null) ? null : words.join(' ');
+}
+
+
+/* ========== 9. GUESSING ========== */
+
+function showMessage(text, cssClass) {
+  const message = $('#message');
+  message.textContent = text;
+  message.className = cssClass || '';
+}
+
+function submitGuess() {
+  if (current.finished) return;
+  let guess = $('#guessInput').value;
+  if (!normalize(guess)) {                      // empty box: use the pencilled tiles instead
+    guess = phraseFromTiles();
+    if (!guess) { showMessage('Fill in every tile, or type a guess.'); return; }
+  }
+  current.guesses++;
+
+  if (normalize(guess) === normalize(current.puzzle.phrase)) {
+    showMessage('Correct!', 'good');
+    recordWin();
+  } else {
+    showMessage('Incorrect. Keep going.', 'bad');
+    const message = $('#message');          // restart the shake animation
+    message.classList.remove('shake');
+    void message.offsetWidth;
+    message.classList.add('shake');
+  }
+}
+$('#guessButton').onclick = submitGuess;
+$('#guessInput').onkeydown = (event) => { if (event.key === 'Enter') submitGuess(); };
+
+function recordWin() {
+  saved.solved[current.puzzle.id] = 1;
+  if (current.context.daily != null) {
+    saved.daily[current.context.daily] = { done: 1, guesses: current.guesses, hints: current.hintsUsed };
+  }
+  saveProgress();
+  showAnswer();
+}
+
+// Shows the answer card plus either "Copy result" (daily) or "Next unsolved level"
+function showAnswer() {
+  current.finished = true;
+  const { puzzle, context } = current;
+
+  // Fill the tiles in with the answer
+  current.revealed = [...new Set(normalize(puzzle.phrase).replace(/ /g, ''))];
+  current.selected = null;
+  renderPuzzleTiles();
+
+  let html = `<div class="card"><h2>${escapeHtml(puzzle.phrase)}</h2>`
+    + (puzzle.hint1 ? `<p class="note">${hint1Label(puzzle)}: ${escapeHtml(puzzle.hint1)}</p>` : '')
+    + (puzzle.hint2 ? `<p>${escapeHtml(puzzle.hint2)}</p>` : '')
+    + `</div>`;
+
+  if (context.daily != null) {
+    html += `<button class="primary" id="shareButton">Copy result</button> <span class="note" id="shareNote"></span>`;
+    $('#afterSolve').innerHTML = html;
+    $('#shareButton').onclick = copyDailyResult;
+  } else {
+    const nextPuzzle = context.category.puzzles.find((p) => !saved.solved[p.id]);
+    html += nextPuzzle
+      ? '<button class="primary" id="nextButton">Next unsolved level</button>'
+      : '<p class="note">Every level in this category is solved.</p>';
+    $('#afterSolve').innerHTML = html;
+    if (nextPuzzle) $('#nextButton').onclick = () => openPuzzle(nextPuzzle, context);
+
+    // mark this level green in the grid
+    const levelIndex = context.category.puzzles.indexOf(puzzle);
+    document.querySelectorAll('#levelButtons button')[levelIndex].className = 'done cur';
+  }
+}
+
+function copyDailyResult() {
+  const result = saved.daily[current.context.daily];
+  const guessWord = result.guesses === 1 ? 'guess' : 'guesses';
+  const hintText = result.hints ? `${result.hints} hint${result.hints === 1 ? '' : 's'}` : 'no hints';
+  const text = `Nurds #${current.context.daily + 1}: solved in ${result.guesses} ${guessWord}, ${hintText}`;
+
+  const copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
+  copied.then(
+    () => { $('#shareNote').textContent = 'Copied!'; },
+    () => { $('#shareNote').textContent = text; }      // clipboard blocked: just show the text
+  );
+}
+
+
+/* ========== 10. HINTS ========== */
+
+function revealHint(number) {
+  if (current.shownHints[number]) return;           // each hint only counts once
+  current.shownHints[number] = true;
+  current.hintsUsed++;
+  const text = number === 1
+    ? `${hint1Label(current.puzzle)}: ${current.puzzle.hint1}`
+    : current.puzzle.hint2;
+  $('#hintList').insertAdjacentHTML('beforeend', `<div class="hint">${escapeHtml(text)}</div>`);
+}
+$('#hint1Button').onclick = () => revealHint(1);
+$('#hint2Button').onclick = () => revealHint(2);
+
+
+/* ========== 11. SETTINGS AND STARTUP ========== */
+
+$('#noHintsCheckbox').checked = !!saved.noHints;
+$('#noHintsCheckbox').onchange = (event) => { saved.noHints = event.target.checked; saveProgress(); };
+
+$('#eraseButton').onclick = () => {
+  if (confirm('Erase all your solved puzzles and history?')) {
+    saved.solved = {};
+    saved.daily = {};
+    saveProgress();
+    renderHome();
+    showScreen('home');
+  }
+};
+
+$('#rulesExample').innerHTML = cipherToHtml('Better');   // the examples on the rules screen
+$('#rulesRevealExample').innerHTML = cipherToHtml('Better', { revealed: ['e'] });
+renderHome();                                                  // draw the home screen

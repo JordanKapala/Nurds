@@ -1,64 +1,155 @@
-"""Pull the puzzle data out of the App Inventor build (Screen1 string constants)."""
-import json, re
+"""
+extract_puzzles.py  -  one-time tool: pulls the puzzles out of the old App Inventor game.
+
+You do NOT need this to run the website (puzzles.js is its finished output).
+Only needed if you want to re-extract from the .aab.
+
+How it works
+  An .aab is a zip file. App Inventor compiles your blocks into Android bytecode (.dex files).
+  Your 125 phrases and hints were stored there as plain text strings, in the order the blocks
+  defined them. We read those strings back in order, then cut them into lists of 25.
+
+Setup:   pip install androguard
+Run:     unzip Nurds_FixedIcon.aab -d nurds && cd nurds && python3 ../extract_puzzles.py
+Output:  puzzles.js (in the current folder)
+"""
+import json
+import re
 from androguard.core.dex import DEX
 
-d = DEX(open('base/dex/classes.dex', 'rb').read())
-s1 = next(c for c in d.get_classes() if c.get_name().endswith('/Screen1;'))
-strs = []
-def n_str(m): return sum(1 for i in m.get_instructions() if i.get_name().startswith('const-string'))
-run = max((m for m in s1.get_methods() if m.get_name() == 'run'), key=n_str)  # holds every list, in definition order
-for m in [run]:
-    for ins in m.get_instructions():
-        if ins.get_name().startswith('const-string'):
-            s = ins.get_output().split(',', 1)[1].strip()
-            if s.startswith("'") and s.endswith("'"): s = s[1:-1]
-            s = s.encode().decode('unicode_escape', 'ignore') if '\\' in s else s
-            s = s.strip('"') if s.startswith('"') and s.endswith('"') else s
-            strs.append(s)  # keep duplicates: lists repeat directors/artists
+DEX_FILE = 'base/dex/classes.dex'
+OUTPUT_FILE = 'puzzles.js'
+LIST_SIZE = 25
 
-def idx(prefix):
-    return next(i for i, s in enumerate(strs) if s.startswith(prefix))
 
-def take(start, n=25): return strs[start:start+n]
+# ---------- Step 1: read every text string from the game's main screen, in order ----------
 
-std_hint   = take(idx('Meaning: Experience'))
-p90        = take(idx('Smells Like'))
-movies     = take(idx('Once Upon a Time'))
-mov_h1     = take(idx('Director: Quentin'))
-a90        = take(idx('Artist: Nirvana'))
-d90        = take(idx('Details: Expresses the disillusionment'))
-mov_h2     = take(idx('Details: Set in 1969'))
-music      = take(idx('Bohemian Rhapsody'))
-mus_h1     = take(idx('Artist: Queen'))
-mus_h2     = take(idx('Details: A multi-themed'))
-p2000      = take(idx('Feel Good Inc'))
-a2000      = take(idx('Artist: Gorillaz'))
-standard   = take(idx('You live and you learn'))
-d2000      = take(idx('Details: Explores the themes of consumerism'))
+def count_strings(method):
+    return sum(1 for ins in method.get_instructions() if ins.get_name().startswith('const-string'))
 
-# The compiler stores a repeated string only once, so repeats vanish from the sequence.
-# Restore them (the order of the app's lists makes the right answer unambiguous).
-mov_h1 = ['Quentin Tarantino','Stanley Kubrick','Miloš Forman','Frank Darabont','Francis Ford Coppola','Christopher Nolan',
-  'Steven Spielberg','Robert Zemeckis','Bryan Singer','Quentin Tarantino','Gus Van Sant','Stanley Donen, Gene Kelly',
-  'James McTeigue','Sergio Leone','Terry Gilliam, Terry Jones','Steven Spielberg','Peter Weir','Stanley Kubrick',
-  'Quentin Tarantino','Martin Scorsese','Sean Penn','Steven Spielberg','Joel Coen','Paul Thomas Anderson','Harold Ramis']
-a2000[24] = 'Daft Punk'
-def build(cat, sub, ph, h1, h2=None):
-    return [dict(cat=cat, sub=sub, phrase=ph[i].strip(), hint1=h1[i], hint2=(h2[i] if h2 else '')) for i in range(len(ph))]
 
-fix = {'intercoarse':'intercourse','Whinehouse':'Winehouse','Mathews':'Matthews','were kill in':'were killed in',"it's one-note":"its one-note",'then-boyfriend now-husband':'then-boyfriend, now-husband'}
-out = (build('Standard','Standard',standard,std_hint) + build('Music','General',music,mus_h1,mus_h2)
-     + build('Music','90s',p90,a90,d90) + build('Music','2000s',p2000,a2000,d2000)
-     + build('Movie','Movie',movies,mov_h1,mov_h2))
-for p in out:
-    for k in ('hint1','hint2'):
-        for a,b in fix.items(): p[k] = p[k].replace(a,b)
-    pre = r'^(Artist|Director|Meaning|Details): ?'
-    p['hint1'] = re.sub(pre, '', p['hint1']); p['hint2'] = re.sub(pre, '', p['hint2'])
-    p['hint1'] = p['hint1'].replace('The Rolling Stone','The Rolling Stones') if p['hint1']=='The Rolling Stone' else p['hint1']
-    p['phrase'] = p['phrase'].replace('’',"'").replace('in hollywood','in Hollywood').replace("Cuckoo's nest","Cuckoo's Nest")
-    if p['phrase'].startswith('…'): p['phrase'] = p['phrase'][1:]
-    if p['phrase'].startswith('Baby One More'): p['phrase'] = '...' + p['phrase']
-open('/home/claude/site/puzzles.js','w').write('const PUZZLES = ' + json.dumps(out, ensure_ascii=False, indent=0) + ';\n')
-print(len(out), [ (len(x)) for x in (std_hint,p90,movies,mov_h1,a90,d90,mov_h2,music,mus_h1,mus_h2,p2000,a2000,standard,d2000)])
-for i in (0,25,50,75,100,124): print(out[i]['sub'],'|',out[i]['phrase'],'|',out[i]['hint1'],'|',out[i]['hint2'][:60])
+def read_strings():
+    dex = DEX(open(DEX_FILE, 'rb').read())
+    screen1 = next(c for c in dex.get_classes() if c.get_name().endswith('/Screen1;'))
+
+    # Several methods are named "run"; the one with the most strings holds all our lists.
+    run_methods = [m for m in screen1.get_methods() if m.get_name() == 'run']
+    run = max(run_methods, key=count_strings)
+
+    strings = []
+    for ins in run.get_instructions():
+        if not ins.get_name().startswith('const-string'):
+            continue
+        text = ins.get_output().split(',', 1)[1].strip()
+        if text.startswith("'") and text.endswith("'"):
+            text = text[1:-1]
+        if '\\' in text:
+            text = text.encode().decode('unicode_escape', 'ignore')
+        if text.startswith('"') and text.endswith('"'):
+            text = text.strip('"')
+        strings.append(text)
+    return strings
+
+
+# ---------- Step 2: cut the strings into lists ----------
+
+def find_list(strings, first_item_starts_with):
+    """Find where a list begins, then take the next 25 strings."""
+    start = next(i for i, s in enumerate(strings) if s.startswith(first_item_starts_with))
+    return strings[start:start + LIST_SIZE]
+
+
+# ---------- Step 3: repair what the compiler lost ----------
+# The compiler stores a repeated string only once, so repeated hints vanished from the
+# sequence (e.g. Spielberg directed three of the movies). These were rebuilt by hand
+# from the order of the lists.
+
+MOVIE_DIRECTORS = [
+    'Quentin Tarantino', 'Stanley Kubrick', 'Miloš Forman', 'Frank Darabont', 'Francis Ford Coppola',
+    'Christopher Nolan', 'Steven Spielberg', 'Robert Zemeckis', 'Bryan Singer', 'Quentin Tarantino',
+    'Gus Van Sant', 'Stanley Donen, Gene Kelly', 'James McTeigue', 'Sergio Leone',
+    'Terry Gilliam, Terry Jones', 'Steven Spielberg', 'Peter Weir', 'Stanley Kubrick',
+    'Quentin Tarantino', 'Martin Scorsese', 'Sean Penn', 'Steven Spielberg', 'Joel Coen',
+    'Paul Thomas Anderson', 'Harold Ramis',
+]
+
+# Typos found in the original text
+TYPO_FIXES = {
+    'intercoarse': 'intercourse',
+    'Whinehouse': 'Winehouse',
+    'Mathews': 'Matthews',
+    'were kill in': 'were killed in',
+    "it's one-note": 'its one-note',
+    'then-boyfriend now-husband': 'then-boyfriend, now-husband',
+}
+
+LABEL_PREFIX = re.compile(r'^(Artist|Director|Meaning|Details): ?')   # the website adds its own labels
+
+
+def clean(puzzle):
+    for field in ('hint1', 'hint2'):
+        for wrong, right in TYPO_FIXES.items():
+            puzzle[field] = puzzle[field].replace(wrong, right)
+        puzzle[field] = LABEL_PREFIX.sub('', puzzle[field])
+
+    if puzzle['hint1'] == 'The Rolling Stone':
+        puzzle['hint1'] = 'The Rolling Stones'
+
+    phrase = puzzle['phrase']
+    phrase = phrase.replace('’', "'").replace('in hollywood', 'in Hollywood').replace("Cuckoo's nest", "Cuckoo's Nest")
+    phrase = phrase.lstrip('…')
+    if phrase.startswith('Baby One More'):
+        phrase = '...' + phrase
+    puzzle['phrase'] = phrase
+    return puzzle
+
+
+# ---------- Step 4: pair phrases with their hints and write puzzles.js ----------
+
+def make_puzzles(category, subcategory, phrases, hint1s, hint2s=None):
+    return [
+        {'cat': category, 'sub': subcategory, 'phrase': phrases[i].strip(),
+         'hint1': hint1s[i], 'hint2': hint2s[i] if hint2s else ''}
+        for i in range(len(phrases))
+    ]
+
+
+def main():
+    s = read_strings()
+
+    # Each list is found by the beginning of its first item.
+    standard_phrases = find_list(s, 'You live and you learn')
+    standard_hints   = find_list(s, 'Meaning: Experience')
+
+    music_phrases = find_list(s, 'Bohemian Rhapsody')
+    music_artists = find_list(s, 'Artist: Queen')
+    music_details = find_list(s, 'Details: A multi-themed')
+
+    nineties_phrases = find_list(s, 'Smells Like')
+    nineties_artists = find_list(s, 'Artist: Nirvana')
+    nineties_details = find_list(s, 'Details: Expresses the disillusionment')
+
+    noughts_phrases = find_list(s, 'Feel Good Inc')
+    noughts_artists = find_list(s, 'Artist: Gorillaz')
+    noughts_details = find_list(s, 'Details: Explores the themes of consumerism')
+    noughts_artists[24] = 'Daft Punk'   # repeated string, see Step 3
+
+    movie_phrases = find_list(s, 'Once Upon a Time')
+    movie_details = find_list(s, 'Details: Set in 1969')
+
+    puzzles = (
+        make_puzzles('Standard', 'Standard', standard_phrases, standard_hints)
+        + make_puzzles('Music', 'General', music_phrases, music_artists, music_details)
+        + make_puzzles('Music', '90s', nineties_phrases, nineties_artists, nineties_details)
+        + make_puzzles('Music', '2000s', noughts_phrases, noughts_artists, noughts_details)
+        + make_puzzles('Movie', 'Movie', movie_phrases, MOVIE_DIRECTORS, movie_details)
+    )
+    puzzles = [clean(p) for p in puzzles]
+
+    with open(OUTPUT_FILE, 'w') as f:
+        f.write('const PUZZLES = ' + json.dumps(puzzles, ensure_ascii=False, indent=0) + ';\n')
+    print(f'Wrote {len(puzzles)} puzzles to {OUTPUT_FILE}')
+
+
+if __name__ == '__main__':
+    main()

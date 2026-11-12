@@ -1,0 +1,128 @@
+/* style.css = how everything looks. No logic in here. */
+
+/* ---------- Colors and fonts (change the look of the whole site here) ---------- */
+:root {
+  --paper:  #eef2f6;   /* page background */
+  --card:   #ffffff;   /* boxes and buttons */
+  --ink:    #14213d;   /* text and outlines */
+  --muted:  #566680;   /* secondary text */
+  --accent: #f2a900;   /* highlights: hover, tiles, focus ring */
+  --good:   #1b7a4a;   /* "Correct!" and solved levels */
+  --bad:    #b3261e;   /* "Incorrect" */
+  --line:   #c9d3df;   /* graph-paper grid lines */
+
+  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;  /* headings, numbers */
+  --body:    "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;   /* everything else */
+}
+
+/* Automatic dark mode: same names, different values */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1724;  --card: #172236;  --ink: #e8eef7;  --muted: #9aabc2;
+    --accent: #f2b63a; --good: #5fd39a;  --bad: #ff8a80;  --line: #2b3b55;
+  }
+}
+
+/* ---------- Page layout ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 17px/1.5 var(--body);
+  color: var(--ink);
+  background-color: var(--paper);
+  /* graph-paper grid, drawn with two sets of thin lines */
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+header, main { max-width: 720px; margin: 0 auto; padding: 0 18px; }
+header { padding-top: 28px; padding-bottom: 8px; }
+section { padding-bottom: 60px; }
+
+h1 { font: 800 clamp(2.6rem, 9vw, 4rem)/1 var(--display); margin: 0; letter-spacing: -.03em; }
+h1 small { display: block; font: 500 1rem var(--body); letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+h2 { font: 800 1.5rem/1.2 var(--display); margin: 0 0 10px; }
+
+.card { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 18px; margin: 14px 0; }
+.row  { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.note { color: var(--muted); font-size: .95rem; }
+
+/* ---------- Buttons ---------- */
+button {
+  font: 600 1rem var(--body); color: var(--ink); background: var(--card);
+  border: 2px solid var(--ink); border-radius: 10px; padding: 9px 14px; cursor: pointer;
+}
+button:hover:not(:disabled)         { background: var(--accent); color: #14213d; }
+button:disabled                     { opacity: .45; cursor: not-allowed; }
+button.primary                      { background: var(--ink); color: var(--paper); }
+button.primary:hover:not(:disabled) { background: var(--accent); color: #14213d; }
+:focus-visible                      { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Category buttons on the home screen */
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.modes button { text-align: left; padding: 12px 14px; }
+.modes span { display: block; font-weight: 400; color: var(--muted); font-size: .9rem; }
+.modes button:hover span { color: #14213d; }
+
+/* ---------- Number tiles (the memorable part) ---------- */
+.tiles { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 8px 0; }   /* gap between words */
+.w { display: inline-flex; gap: 4px; align-items: flex-end; }               /* one word */
+
+/* One tile = one letter. --n is its number; bigger numbers get a stronger accent tint (max at 6). */
+.w b {
+  font: 800 1.35rem/1 var(--display);
+  min-width: 2rem; height: 2.4rem; padding: 0 4px;
+  position: relative;                      /* lets the numeral sit in the corner */
+  display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) calc(min(var(--n), 6) * 16%), var(--card));
+}
+/* The set numeral (i, ii, iii...) in a tile's top-right corner */
+.w .set { position: absolute; top: 2px; right: 4px; font: 800 .6rem/1 var(--body); color: var(--ink); }
+.w b:has(.set) { padding-right: 12px; }
+/* Revealed letters: filled tile, letter in the middle, count top-left, numeral top-right */
+.w b.shown { background: var(--ink); color: var(--paper); padding: 0 12px; }
+.w .count  { position: absolute; top: 2px; left: 4px; font: 800 .6rem/1 var(--body); }
+.w b.shown .set { color: var(--paper); }
+.big .w .count { font-size: .7rem; top: 3px; left: 5px; }
+.w i { font: 800 1.3rem var(--display); font-style: normal; align-self: flex-end; }  /* punctuation */
+.big .w b { font-size: 1.7rem; min-width: 2.5rem; height: 3rem; }
+.big .w .set { font-size: .7rem; top: 3px; right: 5px; }                  /* the main puzzle is larger */
+
+/* ---------- Inputs and messages ---------- */
+textarea, input[type=text] {
+  width: 100%; font: 1rem var(--body); color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 10px; padding: 10px;
+}
+textarea { min-height: 64px; resize: vertical; }
+label    { font-weight: 600; display: block; margin: 12px 0 4px; }
+
+#message { min-height: 1.6em; font-weight: 600; margin: 10px 0 0; }
+.good { color: var(--good); }
+.bad  { color: var(--bad); }
+
+.hint { border-left: 5px solid var(--accent); padding: 4px 12px; margin: 10px 0; }
+
+/* ---------- Level grid ---------- */
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
+.levels button { padding: 8px 0; }
+.levels .done  { background: var(--good); border-color: var(--good); color: #fff; }   /* solved */
+.levels .cur   { outline: 3px solid var(--accent); outline-offset: 2px; }             /* the one you're on */
+
+/* ---------- Pencil guesses ---------- */
+.w b[data-group] { cursor: pointer; }
+.w b.pencil   { padding: 0 12px; border-style: dashed; background: color-mix(in srgb, var(--good) 20%, var(--card)); }
+.w b.conflict { border-color: var(--bad); color: var(--bad); }       /* same letter used on two different groups */
+.w b.sel      { outline: 3px solid var(--ink); outline-offset: 2px; } /* the selected group */
+input.offscreen { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0;
+                  border: 0; padding: 0; font-size: 16px; pointer-events: none; }  /* 16px stops iOS zooming */
+
+/* Wrong-guess shake (skipped for people who prefer reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+}
