@@ -103,6 +103,7 @@ function makeCipher(text, revealedLetters = []) {
         set: setOf[letter],
         letter: revealedLetters.includes(letter) ? letter : '',
         group: number >= 2 ? `${number}${setOf[letter]}` : `single${position}`,
+        index: position - 1,
       };
     })
   );
@@ -114,7 +115,7 @@ function makeCipher(text, revealedLetters = []) {
 //   selected     the group currently selected (outlined)
 //   interactive  true on the main puzzle, so tiles can be clicked
 function cipherToHtml(text, options = {}) {
-  const { revealed = [], pencil = {}, selected = null, interactive = false } = options;
+  const { revealed = [], pencil = {}, selected = null, cursor = null, interactive = false } = options;
 
   // How many groups use each letter (revealed letters count too), to flag a letter used twice
   const usage = {};
@@ -134,8 +135,9 @@ function cipherToHtml(text, options = {}) {
       }
       const guess = pencil[item.group];                                                // player's pencil mark
       const classes = [guess ? 'pencil' : '', guess && usage[guess] > 1 ? 'conflict' : '',
-                       item.group === selected ? 'sel' : ''].join(' ').trim();
-      const clickable = interactive ? ` data-group="${item.group}" tabindex="0" role="button"` : '';
+                       item.group === selected ? 'sel' : '',
+                       item.index === cursor ? 'cur' : ''].join(' ').trim();
+      const clickable = interactive ? ` data-group="${item.group}" data-index="${item.index}" tabindex="0" role="button"` : '';
       const inside = guess ? `${guess.toUpperCase()}${countLabel}${setLabel}` : `${item.number}${setLabel}`;
       return `<b class="${classes}" ${style}${clickable}>${inside}</b>`;
     }).join('');
@@ -308,7 +310,7 @@ let current = null;
 
 function openPuzzle(puzzle, context) {
   current = { puzzle, context, guesses: 0, hintsUsed: 0, shownHints: {}, finished: false,
-              revealed: revealedLettersFor(puzzle), pencil: {}, selected: null };
+              revealed: revealedLettersFor(puzzle), pencil: {}, selected: null, cursor: null };
   const isDaily = context.daily != null;
 
   // Reset the screen
@@ -319,6 +321,7 @@ function openPuzzle(puzzle, context) {
   $('#guessInput').value = '';
   $('#message').textContent = '';
   $('#hintList').innerHTML = '';
+  renderClues(puzzle);
   $('#afterSolve').innerHTML = '';
 
   // Hint buttons (disabled in hard mode; Standard puzzles have no second hint)
@@ -337,6 +340,25 @@ function openPuzzle(puzzle, context) {
   if (dailyResult && dailyResult.done) showAnswer();
 
   showScreen('play');
+}
+
+// 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd" ...
+function ordinal(n) {
+  const suffix = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  return n + suffix;
+}
+
+// Word clues: the core words that puzzles.js marks as "chosen" and has clue text for.
+// Hidden in hard mode.
+function renderClues(puzzle) {
+  const clues = (puzzle.core || [])
+    .filter((entry) => entry.chosen && entry.clue)
+    .sort((a, b) => a.index - b.index);
+  const show = clues.length > 0 && !saved.noHints;
+  $('#clueBox').hidden = !show;
+  $('#clueList').innerHTML = show
+    ? clues.map((entry) => `<div class="clue"><strong>${ordinal(entry.index + 1)} word:</strong> ${escapeHtml(entry.clue)}</div>`).join('')
+    : '';
 }
 
 function buildLevelButtons(puzzle, context) {
@@ -362,6 +384,7 @@ function renderPuzzleTiles() {
     revealed: current.revealed,
     pencil: current.pencil,
     selected: current.selected,
+    cursor: current.selected ? current.cursor : null,
     interactive: !current.finished,
   });
 }
@@ -375,12 +398,48 @@ function selectableGroups() {
   return groups;
 }
 
+// All letter tiles in reading order (revealed ones included)
+function allLetterTiles() {
+  return makeCipher(current.puzzle.phrase, current.revealed).flat().filter((item) => typeof item !== 'string');
+}
+
+// Select a group and put the cursor on its first tile
+function selectGroup(group) {
+  current.selected = group;
+  current.cursor = allLetterTiles().findIndex((item) => item.group === group);
+}
+
+// After typing a letter, jump to the next tile that isn't revealed and isn't in the group
+// we just filled in (those tiles already changed together)
+function jumpToNextTile() {
+  const tiles = allLetterTiles();
+  let next = current.cursor + 1;
+  while (next < tiles.length && tiles[next].letter) next++;      // only skip revealed tiles
+  if (next < tiles.length) {
+    current.cursor = next;
+    current.selected = tiles[next].group;
+  }
+}
+
+// Move the cursor one tile left (-1) or right (+1), skipping revealed tiles
+function moveCursor(step) {
+  const tiles = allLetterTiles();
+  let next = current.cursor + step;
+  while (next >= 0 && next < tiles.length && tiles[next].letter) next += step;
+  if (next >= 0 && next < tiles.length) {
+    current.cursor = next;
+    current.selected = tiles[next].group;
+  }
+}
+
+
 // Click a tile: select it (and every tile in its group), then focus the hidden text box so
 // typing works. (Focusing it is also what opens the keyboard on a phone.)
 $('#puzzleTiles').onclick = (event) => {
   const tile = event.target.closest('[data-group]');
   if (!tile || current.finished) return;
   current.selected = tile.dataset.group;
+  current.cursor = Number(tile.dataset.index);
   renderPuzzleTiles();
   $('#tileKeyboard').focus();
 };
@@ -396,6 +455,7 @@ $('#tileKeyboard').addEventListener('input', (event) => {
   const letter = [...typed].reverse().find(isLetter);      // use the last letter typed
   if (letter && current.selected) {
     current.pencil[current.selected] = letter.toLowerCase();
+    jumpToNextTile(); 
     renderPuzzleTiles();
   }
 });
@@ -403,11 +463,12 @@ $('#tileKeyboard').addEventListener('input', (event) => {
 // Backspace/Delete erases, arrows move between groups, Escape deselects
 $('#tileKeyboard').addEventListener('keydown', (event) => {
   if (!current.selected) return;
-  const groups = selectableGroups();
-  const here = groups.indexOf(current.selected);
-  if (event.key === 'Backspace' || event.key === 'Delete') delete current.pencil[current.selected];
-  else if (event.key === 'ArrowRight') current.selected = groups[Math.min(here + 1, groups.length - 1)];
-  else if (event.key === 'ArrowLeft') current.selected = groups[Math.max(here - 1, 0)];
+  //const groups = selectableGroups();
+  //const here = groups.indexOf(current.selected);
+  if (event.key === 'Backspace') {delete current.pencil[current.selected]; moveCursor(-1);}
+  else if (event.key === 'Delete') delete current.pencil[current.selected];
+  else if (event.key === 'ArrowRight') moveCursor(1);
+  else if (event.key === 'ArrowLeft') moveCursor(-1);
   else if (event.key === 'Escape') current.selected = null;
   else return;
   event.preventDefault();

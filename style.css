@@ -10,6 +10,7 @@
   --good:   #1b7a4a;   /* "Correct!" and solved levels */
   --bad:    #b3261e;   /* "Incorrect" */
   --line:   #c9d3df;   /* graph-paper grid lines */
+  --maize:  #ffcb05;
 
   --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;  /* headings, numbers */
   --body:    "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;   /* everything else */
@@ -83,14 +84,14 @@ button.primary:hover:not(:disabled) { background: var(--accent); color: #14213d;
 }
 /* The set numeral (i, ii, iii...) in a tile's top-right corner */
 .w .set { position: absolute; top: 2px; right: 4px; font: 800 .6rem/1 var(--body); color: var(--ink); }
-.w b:has(.set) { padding-right: 12px; }
+/* .w b:has(.set) { padding-right: 12px; } */
 /* Revealed letters: filled tile, letter in the middle, count top-left, numeral top-right */
-.w b.shown { background: var(--ink); color: var(--paper); padding: 0 12px; }
+.w b.shown  { background: var(--ink); color: var(--paper); }
 .w .count  { position: absolute; top: 2px; left: 4px; font: 800 .6rem/1 var(--body); }
 .w b.shown .set { color: var(--paper); }
 .big .w .count { font-size: .7rem; top: 3px; left: 5px; }
 .w i { font: 800 1.3rem var(--display); font-style: normal; align-self: flex-end; }  /* punctuation */
-.big .w b { font-size: 1.7rem; min-width: 2.5rem; height: 3rem; }
+.big .w b { font-size: 1.7rem; width: 2.6rem; height: 3rem; }
 .big .w .set { font-size: .7rem; top: 3px; right: 5px; }                  /* the main puzzle is larger */
 
 /* ---------- Inputs and messages ---------- */
@@ -115,9 +116,10 @@ label    { font-weight: 600; display: block; margin: 12px 0 4px; }
 
 /* ---------- Pencil guesses ---------- */
 .w b[data-group] { cursor: pointer; }
-.w b.pencil   { padding: 0 12px; border-style: dashed; background: color-mix(in srgb, var(--good) 20%, var(--card)); }
+.w b.pencil { border-style: dashed; background: color-mix(in srgb, var(--good) 20%, var(--card)); }
 .w b.conflict { border-color: var(--bad); color: var(--bad); }       /* same letter used on two different groups */
 .w b.sel      { outline: 3px solid var(--ink); outline-offset: 2px; } /* the selected group */
+.w b.cur { box-shadow: 0 0 0 2px var(--maize); }   /* fills the 2px gap between the tile border and the .sel outline */
 input.offscreen { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0;
                   border: 0; padding: 0; font-size: 16px; pointer-events: none; }  /* 16px stops iOS zooming */
 
@@ -126,3 +128,7 @@ input.offscreen { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opa
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 }
+
+/* ---------- Word clues ---------- */
+#clueList { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.clue { flex: 1 1 auto; border-left: 5px solid var(--ink); padding: 4px 12px; margin: 0; }

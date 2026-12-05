@@ -58,6 +58,12 @@
     <input id="tileKeyboard" class="offscreen" autocomplete="off" autocapitalize="characters"
            spellcheck="false" aria-label="Type a letter for the selected tiles">
 
+    <!-- Word clues (filled in by game.js; hidden when a puzzle has none, or in hard mode) -->
+    <div id="clueBox" hidden>
+      <div class="note">Clues</div>
+      <div id="clueList"></div>
+    </div>
+
     <!-- The real guess -->
     <label for="guessInput">Your guess</label>
     <div class="row">
@@ -93,6 +99,9 @@
       <p>Some letters start out revealed. A filled tile shows the letter itself; the small number in its
          top-left corner is how many times that letter appears (it keeps its numeral too). Here the e’s are revealed:</p>
       <div class="tiles" id="rulesRevealExample"></div>
+      <p>Some puzzles come with <strong>clues</strong> for particular words, like “2nd word: a low value
+         coin”. The first word is the first group of tiles. If you work out a clued word, its letters
+         carry over to every tile with the same number and numeral elsewhere in the phrase.</p>
       <p>To try a guess, click a tile and type a letter. Every tile with the same number and numeral changes
          together, and your pencil marks look different from the given letters. Fill in every tile and press
          Guess, or type a whole phrase in the guess box. Hints are there if you get stuck.</p>
@@ -105,7 +114,7 @@
     <h2>Settings</h2>
     <div class="card">
       <label style="display:flex;gap:10px;align-items:center;margin:0">
-        <input type="checkbox" id="noHintsCheckbox"> No hints (hard mode)
+        <input type="checkbox" id="noHintsCheckbox"> No hints or clues (hard mode)
       </label>
     </div>
     <div class="card">

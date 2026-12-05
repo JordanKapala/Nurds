@@ -1,0 +1,597 @@
+125 puzzles.  Number of clues per puzzle: 0 clue(s): 1, 1 clue(s): 83, 2 clue(s): 41
+Each core word: length + reveals = score.   >>> marks the words that get a clue.
+
+#0  [Standard/Standard]  You live and you learn
+       word 2: live            4 +  2 =  6
+   >>> word 5: learn           5 +  4 =  9
+
+#1  [Standard/Standard]  When pigs fly
+   >>> word 2: pigs            4 +  0 =  4
+       word 3: fly             3 +  0 =  3
+
+#2  [Standard/Standard]  Don't put all your eggs in one basket
+       word 2: put             3 +  3 =  6
+       word 5: eggs            4 +  3 =  7
+   >>> word 7: one             3 +  6 =  9
+   >>> word 8: basket          6 +  6 = 12
+
+#3  [Standard/Standard]  Time flies when you're having fun
+   >>> word 1: time            4 +  5 =  9
+   >>> word 2: flies           5 +  6 = 11
+       word 6: fun             3 +  4 =  7
+
+#4  [Standard/Standard]  A picture is worth a thousand words
+   >>> word 2: picture         7 +  6 = 13
+       word 4: worth           5 +  8 = 13
+   >>> word 6: thousand        8 + 11 = 19
+       word 7: words           5 +  8 = 13
+
+#5  [Standard/Standard]  Actions speak louder than words
+   >>> word 1: actions         7 +  8 = 15
+       word 2: speak           5 +  5 = 10
+   >>> word 3: louder          6 +  5 = 11
+       word 5: words           5 +  6 = 11
+
+#6  [Standard/Standard]  Don't judge a book by its cover
+   >>> word 2: judge           5 +  2 =  7
+       word 4: book            4 +  3 =  7
+   >>> word 7: cover           5 +  4 =  9
+
+#7  [Standard/Standard]  There are other fish in the sea
+       word 4: fish            4 +  5 =  9
+   >>> word 7: sea             3 +  7 = 10
+
+#8  [Standard/Standard]  An apple a day keeps the doctor away
+   >>> word 2: apple           5 +  9 = 14
+   >>> word 4: day             3 +  7 = 10
+       word 5: keeps           5 +  4 =  9
+       word 7: doctor          6 +  2 =  8
+       word 8: away            4 +  5 =  9
+
+#9  [Standard/Standard]  Once in a blue moon
+       word 4: blue            4 +  1 =  5
+   >>> word 5: moon            4 +  3 =  7
+
+#10  [Standard/Standard]  Curiosity killed the cat
+   >>> word 1: curiosity       9 +  4 = 13
+   >>> word 2: killed          6 +  3 =  9
+       word 4: cat             3 +  3 =  6
+
+#11  [Standard/Standard]  The early bird gets the worm
+   >>> word 2: early           5 +  5 = 10
+       word 3: bird            4 +  2 =  6
+   >>> word 4: gets            4 +  5 =  9
+       word 6: worm            4 +  2 =  6
+
+#12  [Standard/Standard]  Don't give up your day job
+       word 2: give            4 +  0 =  4
+   >>> word 5: day             3 +  2 =  5
+   >>> word 6: job             3 +  2 =  5
+
+#13  [Standard/Standard]  There's no such thing as a free lunch
+   >>> word 4: thing           5 +  6 = 11
+       word 7: free            4 +  3 =  7
+   >>> word 8: lunch           5 +  7 = 12
+
+#14  [Standard/Standard]  Don't cry over spilt milk
+       word 2: cry             3 +  1 =  4
+   >>> word 4: spilt           5 +  3 =  8
+   >>> word 5: milk            4 +  2 =  6
+
+#15  [Standard/Standard]  You can't have your cake and eat it too
+       word 5: cake            4 +  7 = 11
+   >>> word 7: eat             3 +  9 = 12
+
+#16  [Standard/Standard]  The pot calling the kettle black
+       word 2: pot             3 +  4 =  7
+   >>> word 3: calling         7 +  4 = 11
+   >>> word 5: kettle          6 +  9 = 15
+       word 6: black           5 +  6 = 11
+
+#17  [Standard/Standard]  The best thing since sliced bread
+       word 2: best            4 +  9 = 13
+       word 3: thing           5 +  6 = 11
+   >>> word 4: since           5 + 10 = 15
+   >>> word 5: sliced          6 + 10 = 16
+       word 6: bread           5 +  6 = 11
+
+#18  [Standard/Standard]  Your guess is as good as mine
+   >>> word 2: guess           5 +  6 = 11
+   >>> word 5: good            4 +  2 =  6
+       word 7: mine            4 +  2 =  6
+
+#19  [Standard/Standard]  Kill two birds with one stone
+       word 1: kill            4 +  2 =  6
+       word 2: two             3 +  5 =  8
+   >>> word 3: birds           5 +  3 =  8
+       word 5: one             3 +  4 =  7
+   >>> word 6: stone           5 +  7 = 12
+
+#20  [Standard/Standard]  You can lead a horse to water, but you can't make him drink
+       word 3: lead            4 +  9 = 13
+   >>> word 5: horse           5 +  9 = 14
+   >>> word 7: water           5 + 13 = 18
+       word 11: make            4 + 10 = 14
+       word 13: drink           5 +  7 = 12
+
+#21  [Standard/Standard]  You can't make an omelet without breaking some eggs
+       word 3: make            4 + 11 = 15
+   >>> word 5: omelet          6 + 12 = 18
+   >>> word 7: breaking        8 + 14 = 22
+       word 9: eggs            4 +  7 = 11
+
+#22  [Standard/Standard]  Those who live in glass houses shouldn't throw stones
+       word 3: live            4 +  6 = 10
+       word 5: glass           5 +  8 = 13
+   >>> word 6: houses          6 + 19 = 25
+       word 8: throw           5 + 13 = 18
+   >>> word 9: stones          6 + 19 = 25
+
+#23  [Standard/Standard]  You catch more flies with honey than with vinegar
+       word 2: catch           5 +  9 = 14
+       word 4: flies           5 +  6 = 11
+   >>> word 6: honey           5 + 12 = 17
+   >>> word 9: vinegar         7 + 11 = 18
+
+#24  [Standard/Standard]  Do unto others as you would have them do unto you
+       word 2: unto            4 + 15 = 19
+   >>> word 3: others          6 + 15 = 21
+
+#25  [Music/General]  Bohemian Rhapsody
+   >>> word 1: bohemian        8 +  3 = 11
+       word 2: rhapsody        8 +  3 = 11
+
+#26  [Music/General]  Paint It, Black
+   >>> word 1: paint           5 +  3 =  8
+       word 3: black           5 +  1 =  6
+
+#27  [Music/General]  Mr. Tambourine Man
+   >>> word 2: tambourine     10 +  5 = 15
+       word 3: man             3 +  4 =  7
+
+#28  [Music/General]  All Along the Watch Tower
+   >>> word 4: watch           5 +  6 = 11
+       word 5: tower           5 +  5 = 10
+
+#29  [Music/General]  Ants Marching
+       word 1: ants            4 +  2 =  6
+   >>> word 2: marching        8 +  2 = 10
+
+#30  [Music/General]  Bad, Bad Leroy Brown
+       word 1: bad             3 +  4 =  7
+   >>> word 3: leroy           5 +  2 =  7
+   >>> word 4: brown           5 +  4 =  9
+
+#31  [Music/General]  Blurred Lines
+   >>> word 1: blurred         7 +  2 =  9
+       word 2: lines           5 +  2 =  7
+
+#32  [Music/General]  Shape of My Heart
+   >>> word 1: shape           5 +  3 =  8
+       word 4: heart           5 +  3 =  8
+
+#33  [Music/General]  Mary Jane's Last Dance
+       word 1: mary            4 +  3 =  7
+   >>> word 2: jane's          5 +  6 = 11
+       word 3: last            4 +  4 =  8
+   >>> word 4: dance           5 +  5 = 10
+
+#34  [Music/General]  Shape of You
+   >>> word 1: shape           5 +  0 =  5
+
+#35  [Music/General]  God's Plan
+   >>> word 1: god's           4 +  0 =  4
+       word 2: plan            4 +  0 =  4
+
+#36  [Music/General]  Bridge Over Troubled Water
+   >>> word 1: bridge          6 +  8 = 14
+   >>> word 3: troubled        8 + 10 = 18
+       word 4: water           5 +  7 = 12
+
+#37  [Music/General]  Blinding Lights
+   >>> word 1: blinding        8 +  3 = 11
+       word 2: lights          6 +  4 = 10
+
+#38  [Music/General]  Sweet Child O'Mine
+   >>> word 1: sweet           5 +  1 =  6
+       word 2: child           5 +  1 =  6
+
+#39  [Music/General]  Sunflower
+   >>> word 1: sunflower       9 +  0 =  9
+
+#40  [Music/General]  I'm Not The Only One
+   >>> word 5: one             3 +  5 =  8
+
+#41  [Music/General]  Wouldn't It Be Nice
+   >>> word 4: nice            4 +  3 =  7
+
+#42  [Music/General]  What a Fool Believes
+       word 3: fool            4 +  1 =  5
+   >>> word 4: believes        8 +  1 =  9
+
+#43  [Music/General]  Someone You Loved
+   >>> word 1: someone         7 +  3 = 10
+       word 3: loved           5 +  5 = 10
+
+#44  [Music/General]  Billie Jean
+   >>> word 1: billie          6 +  1 =  7
+       word 2: jean            4 +  1 =  5
+
+#45  [Music/General]  When I Was Your Man
+   >>> word 5: man             3 +  2 =  5
+
+#46  [Music/General]  Can't Hold Us
+   >>> word 2: hold            4 +  0 =  4
+
+#47  [Music/General]  No Woman No Cry
+   >>> word 2: woman           5 +  4 =  9
+       word 4: cry             3 +  0 =  3
+
+#48  [Music/General]  Uptown Funk
+   >>> word 1: uptown          6 +  2 =  8
+       word 2: funk            4 +  2 =  6
+
+#49  [Music/General]  Hotel California
+       word 1: hotel           5 +  2 =  7
+   >>> word 2: california     10 +  2 = 12
+
+#50  [Music/90s]  Smells Like Teen Spirit
+   >>> word 1: smells          6 +  5 = 11
+   >>> word 2: like            4 +  7 = 11
+       word 3: teen            4 +  3 =  7
+       word 4: spirit          6 +  4 = 10
+
+#51  [Music/90s]  You Get What You Give
+       word 2: get             3 +  3 =  6
+   >>> word 5: give            4 +  2 =  6
+
+#52  [Music/90s]  Californication
+   >>> word 1: californication 15 +  0 = 15
+
+#53  [Music/90s]  Still Not a Player
+       word 1: still           5 +  2 =  7
+   >>> word 4: player          6 +  3 =  9
+
+#54  [Music/90s]  If It Makes You Happy
+       word 3: makes           5 +  1 =  6
+   >>> word 5: happy           5 +  2 =  7
+
+#55  [Music/90s]  Mo Money Mo Problems
+       word 2: money           5 +  7 = 12
+   >>> word 4: problems        8 +  7 = 15
+
+#56  [Music/90s]  Groove is in the Heart
+       word 1: groove          6 +  3 =  9
+   >>> word 5: heart           5 +  5 = 10
+
+#57  [Music/90s]  Self Esteem
+       word 1: self            4 +  4 =  8
+   >>> word 2: esteem          6 +  2 =  8
+
+#58  [Music/90s]  Nightswimming
+   >>> word 1: nightswimming  13 +  0 = 13
+
+#59  [Music/90s]  ...Baby One More Time
+       word 1: baby            4 +  0 =  4
+   >>> word 2: one             3 +  3 =  6
+   >>> word 4: time            4 +  3 =  7
+
+#60  [Music/90s]  No Scrubs
+   >>> word 2: scrubs          6 +  0 =  6
+
+#61  [Music/90s]  Say It Ain't So
+   >>> word 1: say             3 +  2 =  5
+
+#62  [Music/90s]  Karma Police
+       word 1: karma           5 +  0 =  5
+   >>> word 2: police          6 +  0 =  6
+
+#63  [Music/90s]  Sure Shot
+   >>> word 1: sure            4 +  1 =  5
+       word 2: shot            4 +  1 =  5
+
+#64  [Music/90s]  Enter Sandman
+       word 1: enter           5 +  2 =  7
+   >>> word 2: sandman         7 +  1 =  8
+
+#65  [Music/90s]  Wonderwall
+   >>> word 1: wonderwall     10 +  0 = 10
+
+#66  [Music/90s]  Semi-Charmed Life
+   >>> word 1: semi-charmed   11 +  2 = 13
+       word 2: life            4 +  3 =  7
+
+#67  [Music/90s]  The Next Episode
+       word 2: next            4 +  4 =  8
+   >>> word 3: episode         7 +  2 =  9
+
+#68  [Music/90s]  I Want It That Way
+   >>> word 2: want            4 +  6 = 10
+       word 5: way             3 +  3 =  6
+
+#69  [Music/90s]  Black Hole Sun
+   >>> word 1: black           5 +  1 =  6
+   >>> word 2: hole            4 +  1 =  5
+       word 3: sun             3 +  0 =  3
+
+#70  [Music/90s]  Around the World
+   >>> word 3: world           5 +  3 =  8
+
+#71  [Music/90s]  Killing in the Name Of
+   >>> word 1: killing         7 +  3 = 10
+       word 4: name            4 +  3 =  7
+
+#72  [Music/90s]  I Will Always Love You
+   >>> word 3: always          6 +  5 = 11
+       word 4: love            4 +  4 =  8
+
+#73  [Music/90s]  Gangsta's Paradise
+       word 1: gangsta's       8 +  3 = 11
+   >>> word 2: paradise        8 +  4 = 12
+
+#74  [Music/90s]  My Heart Will Go On
+   >>> word 2: heart           5 +  0 =  5
+
+#75  [Music/2000s]  Feel Good Inc
+   >>> word 1: feel            4 +  0 =  4
+   >>> word 2: good            4 +  0 =  4
+       word 3: inc             3 +  0 =  3
+
+#76  [Music/2000s]  Seven Nation Army
+   >>> word 1: seven           5 +  2 =  7
+   >>> word 2: nation          6 +  2 =  8
+       word 3: army            4 +  1 =  5
+
+#77  [Music/2000s]  Drop It Like It's Hot
+       word 1: drop            4 +  1 =  5
+   >>> word 3: like            4 +  2 =  6
+   >>> word 5: hot             3 +  3 =  6
+
+#78  [Music/2000s]  Bye Bye Bye
+   >>> word 1: bye             3 +  6 =  9
+
+#79  [Music/2000s]  It Wasn't Me
+      (no core words, so no clues)
+
+#80  [Music/2000s]  I Gotta Feeling
+       word 2: gotta           5 +  1 =  6
+   >>> word 3: feeling         7 +  2 =  9
+
+#81  [Music/2000s]  Hey, Soul Sister
+       word 1: hey             3 +  1 =  4
+   >>> word 2: soul            4 +  2 =  6
+   >>> word 3: sister          6 +  2 =  8
+
+#82  [Music/2000s]  Welcome to the Black Parade
+   >>> word 1: welcome         7 +  5 = 12
+       word 4: black           5 +  4 =  9
+   >>> word 5: parade          6 +  4 = 10
+
+#83  [Music/2000s]  Hollaback Girl
+   >>> word 1: hollaback       9 +  1 = 10
+       word 2: girl            4 +  2 =  6
+
+#84  [Music/2000s]  Crazy in Love
+   >>> word 1: crazy           5 +  0 =  5
+       word 3: love            4 +  0 =  4
+
+#85  [Music/2000s]  Boulevard of Broken Dreams
+   >>> word 1: boulevard       9 +  9 = 18
+   >>> word 3: broken          6 +  7 = 13
+       word 4: dreams          6 +  6 = 12
+
+#86  [Music/2000s]  Paper Planes
+       word 1: paper           5 +  3 =  8
+   >>> word 2: planes          6 +  4 = 10
+
+#87  [Music/2000s]  Since U Been Gone
+   >>> word 1: since           5 +  5 = 10
+       word 4: gone            4 +  5 =  9
+
+#88  [Music/2000s]  Take Me Out
+   >>> word 1: take            4 +  2 =  6
+
+#89  [Music/2000s]  Mr. Brightside
+   >>> word 2: brightside     10 +  1 = 11
+
+#90  [Music/2000s]  Viva La Vida
+       word 1: viva            4 +  4 =  8
+   >>> word 3: vida            4 +  5 =  9
+
+#91  [Music/2000s]  Back To Black
+       word 1: back            4 +  4 =  8
+   >>> word 3: black           5 +  4 =  9
+
+#92  [Music/2000s]  We Belong Together
+       word 2: belong          6 +  5 = 11
+   >>> word 3: together        8 +  4 = 12
+
+#93  [Music/2000s]  Cry Me a River
+       word 1: cry             3 +  2 =  5
+   >>> word 4: river           5 +  2 =  7
+
+#94  [Music/2000s]  Young Folks
+   >>> word 1: young           5 +  1 =  6
+       word 2: folks           5 +  1 =  6
+
+#95  [Music/2000s]  Electric Feel
+   >>> word 1: electric        8 +  3 = 11
+       word 2: feel            4 +  3 =  7
+
+#96  [Music/2000s]  Hips Don't Lie
+   >>> word 1: hips            4 +  1 =  5
+       word 3: lie             3 +  1 =  4
+
+#97  [Music/2000s]  I Write Sins Not Tragedies
+   >>> word 2: write           5 +  8 = 13
+       word 3: sins            4 +  5 =  9
+   >>> word 5: tragedies       9 +  9 = 18
+
+#98  [Music/2000s]  American Boy
+   >>> word 1: american        8 +  0 =  8
+       word 2: boy             3 +  0 =  3
+
+#99  [Music/2000s]  Harder, Better, Faster, Stronger
+       word 1: harder          6 +  9 = 15
+       word 2: better          6 + 10 = 16
+   >>> word 3: faster          6 + 14 = 20
+   >>> word 4: stronger        8 + 12 = 20
+
+#100  [Movie/Movie]  Once Upon a Time... in Hollywood
+       word 4: time            4 +  2 =  6
+   >>> word 6: hollywood       9 +  2 = 11
+
+#101  [Movie/Movie]  A Clockwork Orange
+   >>> word 2: clockwork       9 +  2 = 11
+       word 3: orange          6 +  4 = 10
+
+#102  [Movie/Movie]  One Flew Over the Cuckoo's Nest
+   >>> word 1: one             3 +  8 = 11
+       word 2: flew            4 +  4 =  8
+       word 5: cuckoo's        7 +  3 = 10
+   >>> word 6: nest            4 +  7 = 11
+
+#103  [Movie/Movie]  The Shawshank Redemption
+       word 2: shawshank       9 +  2 = 11
+   >>> word 3: redemption     10 +  3 = 13
+
+#104  [Movie/Movie]  The Godfather
+   >>> word 2: godfather       9 +  3 = 12
+
+#105  [Movie/Movie]  The Dark Knight
+       word 2: dark            4 +  1 =  5
+   >>> word 3: knight          6 +  3 =  9
+
+#106  [Movie/Movie]  Saving Private Ryan
+   >>> word 1: saving          6 +  5 = 11
+   >>> word 2: private         7 +  5 = 12
+       word 3: ryan            4 +  4 =  8
+
+#107  [Movie/Movie]  Back to the Future
+       word 1: back            4 +  0 =  4
+   >>> word 4: future          6 +  3 =  9
+
+#108  [Movie/Movie]  The Usual Suspects
+       word 2: usual           5 +  4 =  9
+   >>> word 3: suspects        8 +  5 = 13
+
+#109  [Movie/Movie]  Inglourious Basterds
+   >>> word 1: inglourious    11 +  3 = 14
+       word 2: basterds        8 +  2 = 10
+
+#110  [Movie/Movie]  Good Will Hunting
+       word 1: good            4 +  1 =  5
+   >>> word 3: hunting         7 +  2 =  9
+
+#111  [Movie/Movie]  Singin' in the Rain
+   >>> word 1: singin          6 +  4 = 10
+       word 4: rain            4 +  6 = 10
+
+#112  [Movie/Movie]  V for Vendetta
+   >>> word 3: vendetta        8 +  1 =  9
+
+#113  [Movie/Movie]  The Good, the Bad and the Ugly
+   >>> word 2: good            4 +  3 =  7
+   >>> word 4: bad             3 +  3 =  6
+       word 7: ugly            4 +  1 =  5
+
+#114  [Movie/Movie]  Monty Python and the Holy Grail
+   >>> word 1: monty           5 +  8 = 13
+   >>> word 2: python          6 + 10 = 16
+       word 5: holy            4 +  7 = 11
+       word 6: grail           5 +  2 =  7
+
+#115  [Movie/Movie]  Indiana Jones and the Last Crusade
+   >>> word 1: indiana         7 +  7 = 14
+       word 2: jones           5 +  7 = 12
+       word 5: last            4 +  7 = 11
+   >>> word 6: crusade         7 + 10 = 17
+
+#116  [Movie/Movie]  The Truman Show
+   >>> word 2: truman          6 +  1 =  7
+       word 3: show            4 +  1 =  5
+
+#117  [Movie/Movie]  Full Metal Jacket
+       word 1: full            4 +  1 =  5
+   >>> word 2: metal           5 +  5 = 10
+   >>> word 3: jacket          6 +  3 =  9
+
+#118  [Movie/Movie]  Reservoir Dogs
+   >>> word 1: reservoir       9 +  2 = 11
+       word 2: dogs            4 +  2 =  6
+
+#119  [Movie/Movie]  The Wolf of Wall Street
+   >>> word 2: wolf            4 +  5 =  9
+       word 4: wall            4 +  2 =  6
+   >>> word 5: street          6 +  2 =  8
+
+#120  [Movie/Movie]  Into the Wild
+   >>> word 3: wild            4 +  1 =  5
+
+#121  [Movie/Movie]  Catch Me If You Can
+   >>> word 1: catch           5 +  2 =  7
+
+#122  [Movie/Movie]  No Country for Old Men
+   >>> word 2: country         7 +  6 = 13
+   >>> word 4: old             3 +  3 =  6
+       word 5: men             3 +  2 =  5
+
+#123  [Movie/Movie]  There Will Be Blood
+   >>> word 4: blood           5 +  3 =  8
+
+#124  [Movie/Movie]  Groundhog Day
+   >>> word 1: groundhog       9 +  1 = 10
+       word 2: day             3 +  1 =  4
+
+---- Words skipped as stopwords / contractions (check the STOPWORDS list against this) ----
+   the            stopword     x30
+   you            stopword     x16
+   and            stopword     x5
+   don't          contraction  x5
+   your           stopword     x5
+   can't          contraction  x4
+   will           stopword     x4
+   not            stopword     x3
+   over           stopword     x3
+   when           stopword     x3
+   with           stopword     x3
+   all            stopword     x2
+   can            stopword     x2
+   for            stopword     x2
+   have           stopword     x2
+   more           stopword     x2
+   once           stopword     x2
+   than           stopword     x2
+   there          stopword     x2
+   what           stopword     x2
+   ain't          contraction  x1
+   along          stopword     x1
+   are            stopword     x1
+   around         stopword     x1
+   been           stopword     x1
+   but            stopword     x1
+   having         stopword     x1
+   him            stopword     x1
+   i'm            contraction  x1
+   into           stopword     x1
+   its            stopword     x1
+   o'mine         contraction  x1
+   only           stopword     x1
+   other          stopword     x1
+   out            stopword     x1
+   shouldn't      contraction  x1
+   some           stopword     x1
+   such           stopword     x1
+   that           stopword     x1
+   them           stopword     x1
+   there's        stopword     x1
+   those          stopword     x1
+   too            stopword     x1
+   upon           stopword     x1
+   was            stopword     x1
+   wasn't         contraction  x1
+   who            stopword     x1
+   without        stopword     x1
+   would          stopword     x1
+   wouldn't       contraction  x1
+   you're         contraction  x1
