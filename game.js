@@ -354,7 +354,7 @@ function renderClues(puzzle) {
   const clues = (puzzle.core || [])
     .filter((entry) => entry.chosen && entry.clue)
     .sort((a, b) => a.index - b.index);
-  const show = clues.length > 0 && !saved.noHints;
+  const show = false && clues.length > 0 && !saved.noHints;
   $('#clueBox').hidden = !show;
   $('#clueList').innerHTML = show
     ? clues.map((entry) => `<div class="clue"><strong>${ordinal(entry.index + 1)} word:</strong> ${escapeHtml(entry.clue)}</div>`).join('')
