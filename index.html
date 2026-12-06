@@ -35,6 +35,7 @@
     <div class="row" style="margin-top:22px">
       <button data-go="rules">How to play</button>
       <button data-go="settings">Settings</button>
+      <button class="primary" data-go="unlimited">Unlimited</button>
     </div>
   </section>
 
@@ -124,7 +125,30 @@
     <button data-go="home">Back</button>
   </section>
 
+  <!-- SCREEN 5: UNLIMITED (demo only: no payment is taken). Edit the benefits to whatever Unlimited should include. -->
+  <section id="unlimited" hidden>
+    <h2>Nurds Unlimited</h2>
+    <div class="card paywall">
+      <p class="price">$5</p>
+      <p class="price-sub">for unlimited Nurds</p>
+      <ul>
+        <li>Unlimited ciphers in all categories</li>
+        <li>Play as much as you want for life</li>
+        <li>No ads</li>
+      </ul>
+      <button class="primary" id="buyButton">Get Unlimited</button>
+      <div id="buyMessage" class="note" role="status" aria-live="polite"></div>
+    </div>
+    <button data-go="home">Back</button>
+  </section>
+
 </main>
+
+<!-- Placeholder ads: empty boxes labelled "Advertisement", no ad network involved.
+     If a real ad unit is ever approved, put its snippet inside the matching box. -->
+<aside class="ad ad-side ad-left" aria-label="Advertisement"><span>160 &times; 600</span></aside>
+<aside class="ad ad-side ad-right" aria-label="Advertisement"><span>160 &times; 600</span></aside>
+<aside class="ad ad-bottom" aria-label="Advertisement"><span>320 &times; 50</span></aside>
 
 <!-- Order matters: the puzzle data must load before the game code uses it -->
 <script src="puzzles.js"></script>

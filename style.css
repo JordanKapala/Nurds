@@ -132,3 +132,30 @@ input.offscreen { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opa
 /* ---------- Word clues ---------- */
 #clueList { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .clue { flex: 1 1 auto; border-left: 5px solid var(--ink); padding: 4px 12px; margin: 0; }
+
+/* ---------- Placeholder ads ---------- */
+.ad {
+  display: flex; align-items: center; justify-content: center; position: relative;
+  background: color-mix(in srgb, var(--muted) 14%, var(--card));
+  border: 1px solid var(--line); color: var(--muted);
+  font: 600 .85rem var(--body);
+}
+.ad::before {                      /* the small "Advertisement" label along the top */
+  content: "Advertisement"; position: absolute; top: 5px; left: 0; right: 0;
+  text-align: center; font: 600 .6rem var(--body); letter-spacing: .06em; text-transform: uppercase;
+}
+.ad-side   { display: none; width: 160px; height: 600px; position: fixed; top: 110px; }
+.ad-left   { left: calc(50% - 360px - 20px - 160px); }   /* 360px = half the 720px page column */
+.ad-right  { left: calc(50% + 360px + 20px); }
+.ad-bottom { width: min(320px, 100%); height: 50px; margin: 0 auto 30px; }
+@media (min-width: 1100px) {       /* enough room for the side ads; otherwise one banner at the bottom */
+  .ad-side   { display: flex; }
+  .ad-bottom { display: none; }
+}
+
+/* ---------- Unlimited screen ---------- */
+.paywall { text-align: center; }
+.paywall .price { font: 800 clamp(3rem, 14vw, 5rem)/1 var(--display); margin: 6px 0 0; }
+.paywall .price-sub { margin: 4px 0 16px; font-weight: 600; }
+.paywall ul { list-style: none; padding: 0; margin: 0 0 18px; }
+.paywall li::before { content: "\2713  "; color: var(--good); font-weight: 800; }

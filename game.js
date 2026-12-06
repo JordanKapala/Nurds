@@ -251,7 +251,7 @@ function hint1Label(puzzle) {
 
 /* ========== 6. SCREENS ========== */
 
-const SCREENS = ['home', 'play', 'rules', 'settings'];
+const SCREENS = ['home', 'play', 'rules', 'settings', 'unlimited'];
 
 function showScreen(name) {
   SCREENS.forEach((screen) => { $('#' + screen).hidden = (screen !== name); });
@@ -265,6 +265,12 @@ document.querySelectorAll('[data-go]').forEach((button) => {
     showScreen(button.dataset.go);
   };
 });
+
+// Unlimited is a demo screen: no payment is taken. When a real checkout exists, replace the
+// message with something like:  location.href = 'https://your-store-link';
+$('#buyButton').onclick = () => {
+  $('#buyMessage').textContent = "Demo only: checkout isn't connected yet, so no payment is taken.";
+};
 
 
 /* ========== 7. HOME SCREEN ========== */
