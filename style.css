@@ -224,18 +224,12 @@ input.offscreen { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opa
 body.unlimited .ad { display: none !important; }       /* Unlimited promises "No ads" */
 
 
-.ad-side {
-  overflow: hidden;
-  border: none;
-}
-
+/* Image ads on the sides: the gray "Advertisement" label sits just above the image */
+.ad-side { border: none; background: none; }
 .ad-side::before {
-  display: none;
+  top: auto; bottom: 100%; margin-bottom: 4px;       /* move the label from inside the box to just above it */
+  font-size: .7rem; color: var(--muted);
 }
-
-.ad-side img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+.ad-side img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Apostrophes and quote marks: raised to the top of the tile row (change .22 to nudge them up or down) */
+.tiles .w i.high { align-self: flex-start; margin-top: calc(var(--tw) * .22); }

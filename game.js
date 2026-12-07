@@ -111,6 +111,10 @@ function makeCipher(text, revealedLetters = []) {
   );
 }
 
+// Apostrophes and quotation marks sit at the TOP of a line of text, unlike periods and commas.
+// cipherToHtml gives them class="high" so style.css can raise them.
+const isHighMark = (ch) => '\'’‘"“”'.includes(ch);
+
 // Same thing, but as the HTML for the number tiles.  options:
 //   revealed     letters shown as given clues (filled tiles)
 //   pencil       the player's guesses, { group: letter } (dashed tiles)
@@ -132,7 +136,7 @@ function cipherToHtml(text, options = {}) {
 
   return words.map((word) => {
     const tiles = word.map((item) => {
-      if (typeof item === 'string') return `<i>${escapeHtml(item)}</i>`;               // punctuation
+      if (typeof item === 'string') return `<i${isHighMark(item) ? ' class="high"' : ''}>${escapeHtml(item)}</i>`;               // punctuation
 
       const setLabel = item.set ? `<sup class="set">${item.set}</sup>` : '';           // numeral, top right
       const countLabel = `<small class="count">${item.number}</small>`;                // count, top left
