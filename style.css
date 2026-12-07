@@ -159,3 +159,33 @@ input.offscreen { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opa
 .paywall .price-sub { margin: 4px 0 16px; font-weight: 600; }
 .paywall ul { list-style: none; padding: 0; margin: 0 0 18px; }
 .paywall li::before { content: "\2713  "; color: var(--good); font-weight: 800; }
+
+
+/* ---------- How-to-play overlay (drops down from the top of the puzzle screen) ---------- */
+.overlay { position: fixed; inset: 0; z-index: 100; }
+.overlay-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
+.overlay-sheet {
+  position: relative; max-width: 720px; margin: 0 auto; max-height: 90vh; overflow-y: auto;
+  background: var(--paper); border: 2px solid var(--ink); border-top: 0;
+  border-radius: 0 0 14px 14px; padding: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-sheet { animation: dropDown .25s ease-out; }
+  @keyframes dropDown { from { transform: translateY(-100%); } to { transform: none; } }
+}
+
+/* ---------- Make the hidden attribute always win (e.g. the level grid on the daily puzzle) ---------- */
+[hidden] { display: none !important; }
+
+
+/* ---------- Win animation: a wave ripples across the tiles and settles into the solved look ---------- */
+/* game.js sets --d (each tile's delay) so the wave moves left to right; keep .5s in sync with WIN_POP_MS */
+@media (prefers-reduced-motion: no-preference) {
+  .w b.win      { animation: winTile .5s ease-out var(--d, 0ms) both; }
+  .w b.win .set { animation: winSet  .5s ease-out var(--d, 0ms) both; }
+  @keyframes winTile {
+    40%  { transform: translateY(-12px) scale(1.12); background: var(--maize); color: var(--ink); }
+    100% { transform: none; background: var(--ink); color: var(--paper); border-style: solid; }
+  }
+  @keyframes winSet { 40% { color: var(--ink); } 100% { color: var(--paper); } }
+}

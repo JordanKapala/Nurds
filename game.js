@@ -224,7 +224,17 @@ function makeShuffledOrder(length) {
 
 const DAILY_ORDER = makeShuffledOrder(PUZZLES.length);
 
+// Pin specific days to specific puzzles. Key = days since Nov 4, 2026 (Dec 7, 2026 = 33).
+// Value = the phrase exactly as it's written in puzzles.js.
+const DAILY_OVERRIDES = {
+  32: 'When pigs fly',
+  33: 'Your phrase here', //PHRASE FOR PRESENTATION DAY
+  34: 'Your phrase here',
+};
+
 function dailyPuzzleFor(dayNumber) {
+  const pinned = PUZZLES.find((p) => p.phrase === DAILY_OVERRIDES[dayNumber]);
+  if (pinned) return pinned;
   const n = DAILY_ORDER.length;
   return PUZZLES[DAILY_ORDER[((dayNumber % n) + n) % n]];   // wraps around after all 125
 }
@@ -240,6 +250,11 @@ const CATEGORIES = [
   { name: 'Movies',       includes: (p) => p.cat === 'Movie' },
 ];
 CATEGORIES.forEach((category) => { category.puzzles = PUZZLES.filter(category.includes); });
+
+// The category name to show for a puzzle, e.g. "Music: 90s"
+function categoryNameFor(puzzle) {
+  return CATEGORIES.find((category) => category.includes(puzzle)).name;
+}
 
 // What to call a puzzle's first hint
 function hint1Label(puzzle) {
@@ -272,6 +287,29 @@ $('#buyButton').onclick = () => {
   $('#buyMessage').textContent = "Demo only: checkout isn't connected yet, so no payment is taken.";
 };
 
+// How-to-play overlay on the puzzle screen: copies the rules text from the rules screen
+const rulesOverlay = $('#rulesOverlay');
+
+function openRulesOverlay() {
+  const copy = $('#rules .card').cloneNode(true);
+  copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));   // avoid duplicate ids
+  $('#overlayBody').replaceChildren(copy);
+  rulesOverlay.hidden = false;
+  $('#closeRulesButton').focus();
+}
+
+function closeRulesOverlay() {
+  rulesOverlay.hidden = true;
+  $('#playRulesButton').focus();
+}
+
+$('#playRulesButton').onclick = openRulesOverlay;
+$('#closeRulesButton').onclick = closeRulesOverlay;
+$('#overlayBackdrop').onclick = closeRulesOverlay;
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !rulesOverlay.hidden) closeRulesOverlay();
+});
+
 
 /* ========== 7. HOME SCREEN ========== */
 
@@ -281,15 +319,18 @@ function renderHome() {
   const result = saved.daily[dayNumber] || {};
   const plural = result.guesses === 1 ? '' : 'es';
 
+  const dailyPuzzle = dailyPuzzleFor(dayNumber);
+
   $('#dailyCard').innerHTML = `
     <h2>Daily puzzle #${dayNumber + 1}</h2>
+    <p class="note">Category: <strong>${categoryNameFor(dailyPuzzle)}</strong></p>
     <p class="note">${result.done
       ? `Solved today in ${result.guesses} guess${plural}. Come back tomorrow.`
       : 'A new puzzle every day, the same for everyone.'}</p>
     <button class="primary" id="playDailyButton">${result.done ? 'View it' : 'Play today’s puzzle'}</button>`;
 
   $('#playDailyButton').onclick = () =>
-    openPuzzle(dailyPuzzleFor(dayNumber), { daily: dayNumber });
+    openPuzzle(dailyPuzzle, { daily: dayNumber });
 
   // One button per category, showing how many you've solved
   const buttons = $('#categoryButtons');
@@ -315,18 +356,17 @@ function renderHome() {
 let current = null;
 
 function openPuzzle(puzzle, context) {
-  current = { puzzle, context, guesses: 0, hintsUsed: 0, shownHints: {}, finished: false,
+  current = { puzzle, context, guesses: 0, lastChecked: null, hintsUsed: 0, shownHints: {}, openHints: {}, finished: false,
               revealed: revealedLettersFor(puzzle), pencil: {}, selected: null, cursor: null };
   const isDaily = context.daily != null;
 
   // Reset the screen
   $('#whereLabel').textContent = isDaily
-    ? `Daily #${context.daily + 1}`
+    ? `Daily #${context.daily + 1} · ${categoryNameFor(puzzle)}`
     : `${context.category.name} · level ${context.category.puzzles.indexOf(puzzle) + 1}`;
   renderPuzzleTiles();
-  $('#guessInput').value = '';
   $('#message').textContent = '';
-  $('#hintList').innerHTML = '';
+  renderHints();
   renderClues(puzzle);
   $('#afterSolve').innerHTML = '';
 
@@ -463,6 +503,8 @@ $('#tileKeyboard').addEventListener('input', (event) => {
     current.pencil[current.selected] = letter.toLowerCase();
     jumpToNextTile(); 
     renderPuzzleTiles();
+    showMessage('');
+    checkGuess();
   }
 });
 
@@ -514,13 +556,12 @@ function showMessage(text, cssClass) {
   message.className = cssClass || '';
 }
 
-function submitGuess() {
+// Runs every time a letter is typed. Once every tile is filled, the phrase is checked automatically.
+function checkGuess() {
   if (current.finished) return;
-  let guess = $('#guessInput').value;
-  if (!normalize(guess)) {                      // empty box: use the pencilled tiles instead
-    guess = phraseFromTiles();
-    if (!guess) { showMessage('Fill in every tile, or type a guess.'); return; }
-  }
+  const guess = phraseFromTiles();
+  if (!guess || guess === current.lastChecked) return;   // tiles not all filled, or same guess as last time
+  current.lastChecked = guess;
   current.guesses++;
 
   if (normalize(guess) === normalize(current.puzzle.phrase)) {
@@ -534,8 +575,6 @@ function submitGuess() {
     message.classList.add('shake');
   }
 }
-$('#guessButton').onclick = submitGuess;
-$('#guessInput').onkeydown = (event) => { if (event.key === 'Enter') submitGuess(); };
 
 function recordWin() {
   saved.solved[current.puzzle.id] = 1;
@@ -543,7 +582,28 @@ function recordWin() {
     saved.daily[current.context.daily] = { done: 1, guesses: current.guesses, hints: current.hintsUsed };
   }
   saveProgress();
-  showAnswer();
+  celebrate();
+}
+
+// Win animation: a wave ripples left to right across the tiles (styles in style.css), then the
+// answer card appears. Keep WIN_POP_MS in sync with the .5s in style.css.
+const WIN_STAGGER_MS = 45, WIN_POP_MS = 500;
+
+function celebrate() {
+  const winning = current;
+  winning.finished = true;                  // no more typing while it plays
+  winning.selected = null;
+  renderPuzzleTiles();                      // clears the selection outline
+
+  const tiles = document.querySelectorAll('#puzzleTiles .w b');
+  tiles.forEach((tile, i) => {
+    tile.style.setProperty('--d', `${i * WIN_STAGGER_MS}ms`);
+    tile.classList.add('win');
+  });
+
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = reduceMotion ? 0 : (tiles.length - 1) * WIN_STAGGER_MS + WIN_POP_MS + 150;
+  setTimeout(() => { if (current === winning) showAnswer(); }, wait);
 }
 
 // Shows the answer card plus either "Copy result" (daily) or "Next unsolved level"
@@ -555,6 +615,11 @@ function showAnswer() {
   current.revealed = [...new Set(normalize(puzzle.phrase).replace(/ /g, ''))];
   current.selected = null;
   renderPuzzleTiles();
+
+  current.openHints = {};                       // the answer card below already shows the hints
+  renderHints();
+  $('#hint1Button').disabled = true;
+  $('#hint2Button').disabled = true;
 
   let html = `<div class="card"><h2>${escapeHtml(puzzle.phrase)}</h2>`
     + (puzzle.hint1 ? `<p class="note">${hint1Label(puzzle)}: ${escapeHtml(puzzle.hint1)}</p>` : '')
@@ -595,17 +660,34 @@ function copyDailyResult() {
 
 /* ========== 10. HINTS ========== */
 
-function revealHint(number) {
-  if (current.shownHints[number]) return;           // each hint only counts once
-  current.shownHints[number] = true;
-  current.hintsUsed++;
-  const text = number === 1
+// Which hints are open right now (current.openHints) is drawn from scratch each time, in order.
+function hintText(number) {
+  return number === 1
     ? `${hint1Label(current.puzzle)}: ${current.puzzle.hint1}`
     : current.puzzle.hint2;
-  $('#hintList').insertAdjacentHTML('beforeend', `<div class="hint">${escapeHtml(text)}</div>`);
 }
-$('#hint1Button').onclick = () => revealHint(1);
-$('#hint2Button').onclick = () => revealHint(2);
+
+function renderHints() {
+  $('#hintList').innerHTML = [1, 2]
+    .filter((number) => current.openHints[number])
+    .map((number) => `<div class="hint">${escapeHtml(hintText(number))}</div>`)
+    .join('');
+  [1, 2].forEach((number) => {
+    $('#hint' + number + 'Button').setAttribute('aria-expanded', current.openHints[number] ? 'true' : 'false');
+  });
+}
+
+// Pressing a hint button opens it; pressing it again hides it.
+function toggleHint(number) {
+  if (!current.shownHints[number]) {                // the first time counts as a hint used; reopening doesn't
+    current.shownHints[number] = true;
+    current.hintsUsed++;
+  }
+  current.openHints[number] = !current.openHints[number];
+  renderHints();
+}
+$('#hint1Button').onclick = () => toggleHint(1);
+$('#hint2Button').onclick = () => toggleHint(2);
 
 
 /* ========== 11. SETTINGS AND STARTUP ========== */
