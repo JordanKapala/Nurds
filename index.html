@@ -22,7 +22,7 @@
 <body>
 
 <header>
-  <h1>Nurds<small>numbers + words</small></h1>
+  <h1>Nurds<span class="badge" id="unlimitedBadge" hidden>Unlimited</span><small>numbers + words</small></h1>
 </header>
 
 <main>
@@ -31,6 +31,7 @@
   <section id="home">
     <div class="card" id="dailyCard"></div>
     <h2>Pick a category</h2>
+    <p class="note" id="freeLeft"></p>
     <div class="modes" id="categoryButtons"></div>
     <div class="row" style="margin-top:22px">
       <button data-go="rules">How to play</button>
@@ -120,19 +121,36 @@
     <button data-go="home">Back</button>
   </section>
 
-  <!-- SCREEN 5: UNLIMITED (demo only: no payment is taken). Edit the benefits to whatever Unlimited should include. -->
+  <!-- SCREEN 5: UNLIMITED (demo checkout: no real payment is taken; the discount code "rishi" is 100% off) -->
   <section id="unlimited" hidden>
     <h2>Nurds Unlimited</h2>
-    <div class="card paywall">
-      <p class="price">$5</p>
+    <p class="note" id="limitNotice" hidden></p>
+
+    <!-- Shown until the player owns Unlimited -->
+    <div class="card paywall" id="checkoutCard">
+      <p class="price" id="priceLine">$5.00</p>
       <p class="price-sub">for unlimited Nurds</p>
       <ul>
-        <li>Unlimited ciphers in all categories</li>
-        <li>Play as much as you want for life</li>
-        <li>No ads</li>
+        <li>No ads, ever</li>
+        <li>The Unlimited badge</li>
+        <li>Thanks for supporting Nurds</li>
       </ul>
-      <button class="primary" id="buyButton">Get Unlimited</button>
+      <div class="checkout-form">
+        <label for="buyEmail">Email for your order confirmation</label>
+        <input type="text" id="buyEmail" inputmode="email" autocomplete="email" placeholder="you@example.com">
+        <label for="buyCode">Discount code</label>
+        <input type="text" id="buyCode" autocomplete="off" placeholder="Enter code">
+        <p class="note good" id="codeNote"></p>
+        <div class="receipt" id="orderSummary"></div>
+      </div>
+      <button class="primary" id="buyButton">Complete purchase</button>
       <div id="buyMessage" class="note" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Shown after purchase -->
+    <div class="card paywall" id="ownedCard" hidden>
+      <h2>Thank you! You have Unlimited.</h2>
+      <p id="ownedDetails"></p>
     </div>
     <button data-go="home">Back</button>
   </section>
@@ -141,8 +159,15 @@
 
 <!-- Placeholder ads: empty boxes labelled "Advertisement", no ad network involved.
      If a real ad unit is ever approved, put its snippet inside the matching box. -->
-<aside class="ad ad-side ad-left" aria-label="Advertisement"><span>160 &times; 600</span></aside>
-<aside class="ad ad-side ad-right" aria-label="Advertisement"><span>160 &times; 600</span></aside>
+<!-- <aside class="ad ad-side ad-left" aria-label="Advertisement"><span>160 &times; 600</span></aside>
+<aside class="ad ad-side ad-right" aria-label="Advertisement"><span>160 &times; 600</span></aside> -->
+<aside class="ad ad-side ad-left" aria-label="Underground Printing advertisement">
+  <img src="UP_resized.png" alt="Underground Printing advertisement">
+</aside>
+
+<aside class="ad ad-side ad-right" aria-label="Underground Printing advertisement">
+  <img src="UP_resized.png" alt="Underground Printing advertisement">
+</aside>
 <aside class="ad ad-bottom" aria-label="Advertisement"><span>320 &times; 50</span></aside>
 
 <!-- HOW TO PLAY overlay: opened from the puzzle screen. game.js copies the rules text into it. -->

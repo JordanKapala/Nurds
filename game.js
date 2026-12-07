@@ -2,7 +2,7 @@
    It reads the PUZZLES list from puzzles.js, and finds page elements by the ids in index.html.
 
    Sections:  1 Helpers   2 Saved progress   3 The cipher (3b revealed letters)   4 Daily puzzle   5 Categories
-              6 Screens   7 Home screen      8 Play screen (8b pencil guesses)   9 Guessing       10 Hints
+              6 Screens (6b Unlimited checkout)   7 Home screen      8 Play screen (8b pencil guesses)   9 Guessing       10 Hints
               11 Settings and startup
 */
 
@@ -28,7 +28,9 @@ const STORAGE_KEY = 'nurds-v1';
 // saved.solved  -> { puzzleId: 1 }                          puzzles you've solved
 // saved.daily   -> { dayNumber: {done, guesses, hints} }    daily results
 // saved.noHints -> true/false                               the hard-mode setting
-let saved = { solved: {}, daily: {}, noHints: false };
+// saved.unlimited -> null, or { email, number, code, emailSent }   the Unlimited purchase
+// saved.freePlays -> { 'YYYY-M-D': count }                  free puzzles solved today
+let saved = { solved: {}, daily: {}, noHints: false, unlimited: null, freePlays: {} };
 
 try {
   Object.assign(saved, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
@@ -283,14 +285,146 @@ function showScreen(name) {
 document.querySelectorAll('[data-go]').forEach((button) => {
   button.onclick = () => {
     if (button.dataset.go === 'home') renderHome();
+    if (button.dataset.go === 'unlimited') { showUnlimited(); return; }
     showScreen(button.dataset.go);
   };
 });
 
-// Unlimited is a demo screen: no payment is taken. When a real checkout exists, replace the
-// message with something like:  location.href = 'https://your-store-link';
-$('#buyButton').onclick = () => {
-  $('#buyMessage').textContent = "Demo only: checkout isn't connected yet, so no payment is taken.";
+
+/* ========== 6b. UNLIMITED (demo checkout: no real payment is taken) ========== */
+
+const PRICE = 5;                        // dollars
+const FREE_LIMIT_ENABLED = false;       // false = free players can play everything. Set to true to turn the daily limit back on.
+const FREE_PUZZLES_PER_DAY = 3;         // category puzzles a free player can solve per day (the daily puzzle is always free)
+const DISCOUNT_CODES = { rishi: 1 };    // code -> fraction off (1 = 100% off). Anyone can read this file, so it is demo-only.
+
+// EmailJS sends the confirmation email (emailjs.com). These three values are meant to be public.
+const EMAILJS = { serviceId: 'service_ctzbj1m', templateId: 'template_svwb4ly', publicKey: 'oemU1ltrNxbV1AzRR' };
+
+function hasUnlimited() { return !!saved.unlimited; }
+
+// --- the free daily limit ---
+function todayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+}
+function freePuzzlesUsedToday() { return (saved.freePlays && saved.freePlays[todayKey()]) || 0; }
+function recordFreePlay() { saved.freePlays = { [todayKey()]: freePuzzlesUsedToday() + 1 }; }   // keeps only today
+
+// Locked = free player, a category puzzle they haven't solved yet, and today's free puzzles are used up
+function isLockedByLimit(puzzle, context) {
+  return FREE_LIMIT_ENABLED && !hasUnlimited() && context.daily == null && !saved.solved[puzzle.id]
+      && freePuzzlesUsedToday() >= FREE_PUZZLES_PER_DAY;
+}
+
+// Owners get a badge and no placeholder ads
+function applyUnlimitedLook() {
+  document.body.classList.toggle('unlimited', hasUnlimited());
+  $('#unlimitedBadge').hidden = !hasUnlimited();
+}
+
+// --- the checkout form ---
+const money = (amount) => '$' + amount.toFixed(2);
+function discountFor(code) {                                       // fraction off: 0 to 1
+  const key = code.trim().toLowerCase();
+  return Object.prototype.hasOwnProperty.call(DISCOUNT_CODES, key) ? DISCOUNT_CODES[key] : 0;
+}
+const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+function buyMessage(text, cssClass) {
+  $('#buyMessage').textContent = text;
+  $('#buyMessage').className = 'note ' + (cssClass || '');
+}
+
+// The receipt lines and the big price, updated as the code is typed
+function renderOrderSummary() {
+  const off = discountFor($('#buyCode').value);
+  const discount = PRICE * off;
+  const total = PRICE - discount;
+  $('#priceLine').textContent = money(total);
+  $('#codeNote').textContent = off ? 'Code applied.' : '';
+  $('#orderSummary').innerHTML =
+      `<div><span>Nurds Unlimited</span><span>${money(PRICE)}</span></div>`
+    + (off ? `<div><span>Discount (${escapeHtml($('#buyCode').value.trim())})</span><span>−${money(discount)}</span></div>` : '')
+    + `<div><span>Shipping</span><span>Free (digital delivery)</span></div>`
+    + `<div class="total"><span>Total</span><span>${money(total)}</span></div>`;
+}
+
+// Shows the checkout form, or the "you own it" card
+function renderUnlimited() {
+  const owned = hasUnlimited();
+  $('#checkoutCard').hidden = owned;
+  $('#ownedCard').hidden = !owned;
+  if (owned) {
+    const order = saved.unlimited;
+    const emailStatus = order.emailSent === null ? 'Sending your confirmation email…'
+      : order.emailSent ? `A confirmation email has been sent to ${order.email}.`
+      : 'We couldn’t send the confirmation email, but your pass is active.';
+    $('#ownedDetails').textContent = `Order ${order.number}. ${emailStatus}`;
+  } else {
+    $('#buyButton').disabled = false;
+    buyMessage('');
+    renderOrderSummary();
+  }
+}
+
+// notice (optional) is the reason we sent the player here, e.g. "you've used your free puzzles"
+function showUnlimited(notice) {
+  renderUnlimited();
+  $('#limitNotice').textContent = notice || '';
+  $('#limitNotice').hidden = !notice;
+  showScreen('unlimited');
+}
+
+// Sends the order confirmation through EmailJS. Returns true if it was accepted.
+async function sendConfirmationEmail(order) {
+  const body = {
+    service_id: EMAILJS.serviceId,
+    template_id: EMAILJS.templateId,
+    user_id: EMAILJS.publicKey,
+    template_params: {                      // these names must match the {{placeholders}} in the EmailJS template
+      to_email: order.email,
+      order_number: order.number,
+      item: 'Nurds Unlimited',
+      price: money(PRICE),
+      discount: `−${money(PRICE * discountFor(order.code))} (code: ${order.code})`,
+      total: money(PRICE - PRICE * discountFor(order.code)),
+      shipping: 'Free (digital delivery)',
+      date: new Date().toLocaleDateString(),
+    },
+  };
+  try {
+    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    return response.ok;
+  } catch (error) { return false; }
+}
+
+$('#buyCode').addEventListener('input', renderOrderSummary);
+
+$('#buyButton').onclick = async () => {
+  const email = $('#buyEmail').value.trim();
+  const code = $('#buyCode').value.trim();
+  const total = PRICE - PRICE * discountFor(code);
+
+  if (!isValidEmail(email)) { buyMessage('Enter a valid email address for your order confirmation.', 'bad'); return; }
+  if (total > 0) {
+    buyMessage(code ? 'That discount code isn’t valid.'
+                    : 'Card payments aren’t connected in this demo. Enter a discount code to complete the order.', 'bad');
+    return;
+  }
+
+  $('#buyButton').disabled = true;
+  const order = { email, code, number: 'NURDS-' + String(Date.now()).slice(-6), emailSent: null };
+  saved.unlimited = order;                   // unlock first, so a slow email never blocks the purchase
+  saveProgress();
+  applyUnlimitedLook();
+  renderUnlimited();
+
+  order.emailSent = await sendConfirmationEmail(order);
+  saveProgress();
+  renderUnlimited();
 };
 
 // How-to-play overlay on the puzzle screen: copies the rules text from the rules screen
@@ -320,6 +454,10 @@ document.addEventListener('keydown', (event) => {
 /* ========== 7. HOME SCREEN ========== */
 
 function renderHome() {
+  $('#freeLeft').textContent = !FREE_LIMIT_ENABLED ? ''                 // no limit, so nothing to show
+    : hasUnlimited() ? 'Unlimited: play as many as you like.'
+    : `${Math.max(0, FREE_PUZZLES_PER_DAY - freePuzzlesUsedToday())} of ${FREE_PUZZLES_PER_DAY} free puzzles left today (the daily puzzle is always free).`;
+
   // Daily card
   const dayNumber = todaysDayNumber();
   const result = saved.daily[dayNumber] || {};
@@ -362,6 +500,10 @@ function renderHome() {
 let current = null;
 
 function openPuzzle(puzzle, context) {
+  if (isLockedByLimit(puzzle, context)) {      // today's free puzzles are used up
+    showUnlimited(`You’ve solved your ${FREE_PUZZLES_PER_DAY} free puzzles for today. Come back tomorrow, or get Unlimited.`);
+    return;
+  }
   current = { puzzle, context, guesses: 0, lastChecked: null, hintsUsed: 0, shownHints: {}, openHints: {}, finished: false,
               revealed: revealedLettersFor(puzzle), pencil: {}, selected: null, cursor: null };
   const isDaily = context.daily != null;
@@ -583,7 +725,10 @@ function checkGuess() {
 }
 
 function recordWin() {
+  const firstTime = !saved.solved[current.puzzle.id];
   saved.solved[current.puzzle.id] = 1;
+  // Only first-time solves of category puzzles use up a free play (not the daily, not replays)
+  if (firstTime && current.context.daily == null && !hasUnlimited()) recordFreePlay();
   if (current.context.daily != null) {
     saved.daily[current.context.daily] = { done: 1, guesses: current.guesses, hints: current.hintsUsed };
   }
@@ -703,6 +848,7 @@ $('#noHintsCheckbox').onchange = (event) => { saved.noHints = event.target.check
 
 $('#eraseButton').onclick = () => {
   if (confirm('Erase all your solved puzzles and history?')) {
+    // (the Unlimited purchase and today's free-play count are deliberately kept)
     saved.solved = {};
     saved.daily = {};
     saveProgress();
@@ -713,4 +859,5 @@ $('#eraseButton').onclick = () => {
 
 $('#rulesExample').innerHTML = cipherToHtml('Better');   // the examples on the rules screen
 $('#rulesRevealExample').innerHTML = cipherToHtml('Better', { revealed: ['e'] });
+applyUnlimitedLook();
 renderHome();                                                  // draw the home screen
