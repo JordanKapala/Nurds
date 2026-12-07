@@ -1,7 +1,7 @@
 const PUZZLES = [
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "You live and you learn",
 "hint1": "Experience leads to understanding",
 "hint2": "",
@@ -11,8 +11,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "When pigs fly",
 "hint1": "Swine-related. Something is unlikely to happen",
 "hint2": "",
@@ -22,8 +22,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Don't put all your eggs in one basket",
 "hint1": "Hen-related. Encourages diversification",
 "hint2": "",
@@ -35,8 +35,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Time flies when you're having fun",
 "hint1": "How long something takes is reduced by excitement",
 "hint2": "",
@@ -47,8 +47,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "A picture is worth a thousand words",
 "hint1": "Images hold great meaning",
 "hint2": "",
@@ -60,8 +60,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Actions speak louder than words",
 "hint1": "What people do is more valuable than what they say",
 "hint2": "",
@@ -73,8 +73,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Don't judge a book by its cover",
 "hint1": "Library-related. Against discrimination of the external, as it doesn't reveal the internal.",
 "hint2": "",
@@ -85,8 +85,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "There are other fish in the sea",
 "hint1": "Ocean-related. It's ok to miss an opportunity. Others will arise.",
 "hint2": "",
@@ -96,8 +96,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "An apple a day keeps the doctor away",
 "hint1": "Fruit-related rhyme. Advises a daily way to stay healthy",
 "hint2": "",
@@ -110,8 +110,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Once in a blue moon",
 "hint1": "Relating to a celestial body. Emphasizes the rarity of event",
 "hint2": "",
@@ -121,8 +121,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Curiosity killed the cat",
 "hint1": "Feline-related. Learning is costly.",
 "hint2": "",
@@ -133,8 +133,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "The early bird gets the worm",
 "hint1": "Animal-related. Being first is best",
 "hint2": "",
@@ -146,8 +146,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Don't give up your day job",
 "hint1": "Advising someone to stick to what they know in an insulting way",
 "hint2": "",
@@ -158,8 +158,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "There's no such thing as a free lunch",
 "hint1": "Meal-related. Nothing is earned without work",
 "hint2": "",
@@ -170,8 +170,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Don't cry over spilt milk",
 "hint1": "Against fretting over small problems",
 "hint2": "",
@@ -182,8 +182,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "You can't have your cake and eat it too",
 "hint1": "Desert-related. You can't have the best of both worlds",
 "hint2": "",
@@ -193,8 +193,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "The pot calling the kettle black",
 "hint1": "Kitchen-related. About being hypocritical",
 "hint2": "",
@@ -206,8 +206,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "The best thing since sliced bread",
 "hint1": "Praising something by comparison to a staple food",
 "hint2": "",
@@ -220,8 +220,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Your guess is as good as mine",
 "hint1": "About having no more knowledge than another",
 "hint2": "",
@@ -232,8 +232,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Kill two birds with one stone",
 "hint1": "Animal-related. Make completing tasks more efficient by overlapping them",
 "hint2": "",
@@ -246,8 +246,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "You can lead a horse to water, but you can't make him drink",
 "hint1": "Equine-related. Warns the impossibility of getting others to act correctly",
 "hint2": "",
@@ -260,8 +260,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "You can't make an omelet without breaking some eggs",
 "hint1": "Breakfast-related. Success requires sacrifice",
 "hint2": "",
@@ -273,8 +273,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Those who live in glass houses shouldn't throw stones",
 "hint1": "Against the criticizing of others while one's own (e)state is fragile",
 "hint2": "",
@@ -287,8 +287,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "You catch more flies with honey than with vinegar",
 "hint1": "Insect-related. Kindness yields better results than bitterness",
 "hint2": "",
@@ -300,8 +300,8 @@ const PUZZLES = [
 ]
 },
 {
-"cat": "Idiom",
-"sub": "Idiom",
+"cat": "Idioms",
+"sub": "Idioms",
 "phrase": "Do unto others as you would have them do unto you",
 "hint1": "Most famous axiom in the world",
 "hint2": "",
@@ -699,7 +699,7 @@ const PUZZLES = [
 "sub": "90s",
 "phrase": "No Scrubs",
 "hint1": "TLC",
-"hint2": "Critiques men who do not live up to women's Idioms, and emphasizes the importance of self-respect and not settling for less in relationships.",
+"hint2": "Critiques men who do not live up to women's Idiomss, and emphasizes the importance of self-respect and not settling for less in relationships.",
 "core": [
   {"word": "scrubs", "index": 1, "chosen": true, "clue": "Clue for scrubs"}
 ]
