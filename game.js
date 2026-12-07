@@ -230,7 +230,17 @@ function makeShuffledOrder(length) {
 
 const DAILY_ORDER = makeShuffledOrder(PUZZLES.length);
 
+// Pin specific days to specific puzzles. Key = days since Nov 4, 2026 (Dec 7, 2026 = 33).
+// Value = the phrase exactly as it's written in puzzles.js.
+const DAILY_OVERRIDES = {
+  32: 'When pigs fly',
+  33: 'Your phrase here', //PHRASE FOR PRESENTATION DAY
+  34: 'Your phrase here',
+};
+
 function dailyPuzzleFor(dayNumber) {
+  const pinned = PUZZLES.find((p) => p.phrase === DAILY_OVERRIDES[dayNumber]);
+  if (pinned) return pinned;
   const n = DAILY_ORDER.length;
   return PUZZLES[DAILY_ORDER[((dayNumber % n) + n) % n]];   // wraps around after all 125
 }
