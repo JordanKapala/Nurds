@@ -189,3 +189,26 @@ input.offscreen { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opa
   }
   @keyframes winSet { 40% { color: var(--ink); } 100% { color: var(--paper); } }
 }
+
+
+/* ---------- Tiles shrink so the longest word always fits on one line ---------- */
+/* game.js sets --len (how many tiles the longest word needs) on every word. cqw = 1% of the width of
+   .tiles. --tw is the tile width: full size when there is room, smaller when there isn't.
+   --tmax is the full size, --hr/--fr/--lr scale the tile's height, letter and corner labels. */
+.tiles     { container-type: inline-size; --tg: 4px; --tmax: 2rem; --hr: 1.2; --fr: .675; --lr: .3; }
+.big .tiles { --tmax: 2.6rem; --hr: 1.154; --fr: .654; --lr: .27; }
+.tiles .w {
+  gap: var(--tg);
+  --tw: max(.8rem, min(var(--tmax), calc((100cqw - (var(--len, 1) - 1) * var(--tg)) / var(--len, 1))));
+}
+.tiles .w b { width: var(--tw); min-width: 0; height: calc(var(--tw) * var(--hr)); padding: 0;
+              font-size: calc(var(--tw) * var(--fr)); }
+.tiles .w i { font-size: calc(var(--tw) * var(--fr)); }
+.tiles .w .count, .tiles .w .set { font-size: calc(var(--tw) * var(--lr)); }
+
+/* On phones: less side padding and tighter tiles, so long words get as much room as possible */
+@media (max-width: 480px) {
+  header, main { padding-left: 12px; padding-right: 12px; }
+  .card.big    { padding: 12px; }
+  .tiles       { --tg: 2px; }
+}

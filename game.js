@@ -122,7 +122,13 @@ function cipherToHtml(text, options = {}) {
   revealed.forEach((letter) => { usage[letter] = 1; });
   Object.values(pencil).forEach((letter) => { usage[letter] = (usage[letter] || 0) + 1; });
 
-  return makeCipher(text, revealed).map((word) => {
+  // The longest word decides how small the tiles must get to fit on one line (punctuation counts
+  // as a third of a tile). Every word gets the same number, so all the tiles stay the same size.
+  const words = makeCipher(text, revealed);
+  const longest = Math.max(1, ...words.map((word) =>
+    word.reduce((sum, item) => sum + (typeof item === 'string' ? 0.35 : 1), 0)));
+
+  return words.map((word) => {
     const tiles = word.map((item) => {
       if (typeof item === 'string') return `<i>${escapeHtml(item)}</i>`;               // punctuation
 
@@ -141,7 +147,7 @@ function cipherToHtml(text, options = {}) {
       const inside = guess ? `${guess.toUpperCase()}${countLabel}${setLabel}` : `${item.number}${setLabel}`;
       return `<b class="${classes}" ${style}${clickable}>${inside}</b>`;
     }).join('');
-    return `<span class="w">${tiles}</span>`;
+    return `<span class="w" style="--len:${longest}">${tiles}</span>`;
   }).join('');
 }
 
@@ -224,17 +230,7 @@ function makeShuffledOrder(length) {
 
 const DAILY_ORDER = makeShuffledOrder(PUZZLES.length);
 
-// Pin specific days to specific puzzles. Key = days since Nov 4, 2026 (Dec 7, 2026 = 33).
-// Value = the phrase exactly as it's written in puzzles.js.
-const DAILY_OVERRIDES = {
-  32: 'When pigs fly',
-  33: 'Your phrase here', //PHRASE FOR PRESENTATION DAY
-  34: 'Your phrase here',
-};
-
 function dailyPuzzleFor(dayNumber) {
-  const pinned = PUZZLES.find((p) => p.phrase === DAILY_OVERRIDES[dayNumber]);
-  if (pinned) return pinned;
   const n = DAILY_ORDER.length;
   return PUZZLES[DAILY_ORDER[((dayNumber % n) + n) % n]];   // wraps around after all 125
 }
