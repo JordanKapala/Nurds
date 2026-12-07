@@ -255,7 +255,7 @@ function dailyPuzzleFor(dayNumber) {
 /* ========== 5. CATEGORIES ========== */
 
 const CATEGORIES = [
-  { name: 'Standard',     includes: (p) => p.cat === 'Standard' },
+  { name: 'Idioms',     includes: (p) => p.cat === 'Idioms' },
   { name: 'Music',        includes: (p) => p.sub === 'General' },
   { name: 'Music: 90s',   includes: (p) => p.sub === '90s' },
   { name: 'Music: 2000s', includes: (p) => p.sub === '2000s' },
