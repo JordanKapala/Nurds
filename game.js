@@ -350,7 +350,6 @@ function renderOrderSummary() {
   $('#orderSummary').innerHTML =
       `<div><span>Nurds Unlimited</span><span>${money(PRICE)}</span></div>`
     + (off ? `<div><span>Discount (${escapeHtml($('#buyCode').value.trim())})</span><span>−${money(discount)}</span></div>` : '')
-    + `<div><span>Shipping</span><span>Free (digital delivery)</span></div>`
     + `<div class="total"><span>Total</span><span>${money(total)}</span></div>`;
 }
 
