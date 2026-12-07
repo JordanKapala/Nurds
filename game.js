@@ -236,7 +236,7 @@ const DAILY_ORDER = makeShuffledOrder(PUZZLES.length);
 // Value = the phrase exactly as it's written in puzzles.js.
 const DAILY_OVERRIDES = {
   32: 'When pigs fly',
-  33: 'Your phrase here', //PHRASE FOR PRESENTATION DAY
+  33: 'There are other fish in the sea', //PHRASE FOR PRESENTATION DAY
   34: 'Your phrase here',
 };
 
